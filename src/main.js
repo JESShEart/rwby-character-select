@@ -6,6 +6,7 @@ import './style.css';
 import { teams, effectFor, DEFAULT_HEADING } from './teams.js';
 import { fitStage } from './stage.js';
 import { playMusic, playVoice, isMuted, setMuted, onMuteChange } from './audio.js';
+import { sfx } from './sfx.js';
 import { createParticles } from './particles.js';
 import { createWheel } from './wheel.js';
 import { createSelect } from './select.js';
@@ -42,6 +43,8 @@ const screens = {
 };
 let current = 'title';
 let currentTeam = null;
+let lastTeam = null; // for the wheel scroll sound
+let lastPreview = null; // for the cursor sound
 
 function showScreen(name, { intro = true } = {}) {
   current = name;
@@ -55,7 +58,9 @@ function showScreen(name, { intro = true } = {}) {
 // Bottom stripe in the character's colors.
 function setStripe(member) {
   const stripe = $('#stripe');
-  stripe.style.setProperty('--accent', member?.color ?? 'transparent');
+  // Keep the last color while fading out; a registered --stripe-color eases
+  // from one character's color to the next.
+  if (member) stripe.style.setProperty('--stripe-color', member.color);
   stripe.classList.toggle('active', Boolean(member));
 }
 
@@ -82,17 +87,25 @@ function renderSlots() {
 }
 
 const wheel = createWheel($('#wheel'), teams, {
-  onFocus: (team) => particles.set(effectFor(team)),
+  onFocus: (team) => {
+    if (lastTeam && team !== lastTeam) sfx.scroll();
+    lastTeam = team;
+    particles.set(effectFor(team));
+  },
   onPick: (team) => openTeam(team),
 });
 
 const select = createSelect($('#tiles'), {
   // The name stays hidden until a pick, so the letter-to-name reveal lands.
-  onPreview: () => {},
+  onPreview: (member) => {
+    if (member !== lastPreview) sfx.cursor();
+    lastPreview = member;
+  },
   onPick: (member, tile) => {
     players[0].team = currentTeam;
     players[0].member = member;
     playVoice(member.voice);
+    sfx.pick();
     setStripe(member);
     const name = $('#name');
     name.textContent = member.name;
@@ -131,6 +144,8 @@ async function openTeam(team) {
   particles.set(effectFor(team));
   if (team.music) playMusic(team.music);
   select.show(team, { focus: false });
+  lastPreview = team.members[0];
+  sfx.open();
   await transition(false);
   showScreen('select', { intro: false });
   select.focusFirst();
@@ -141,6 +156,7 @@ async function openWheel() {
   setStripe(null);
   const animate = current === 'select';
   if (animate) {
+    sfx.back();
     wheel.show();
     await transition(true);
   }
@@ -151,6 +167,7 @@ async function openWheel() {
 function start() {
   // Browsers only allow audio after the visitor interacts with the page.
   playMusic(INTRO);
+  sfx.start();
   openWheel();
 }
 

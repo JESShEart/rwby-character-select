@@ -35,6 +35,10 @@ export function createSelect(root, { onPreview, onPick }) {
     initial.setAttribute('aria-hidden', 'true');
     tile.append(initial);
 
+    const frame = document.createElement('span');
+    frame.className = 'tile-frame';
+    tile.append(frame);
+
     if (member.aiGenerated) {
       const badge = document.createElement('span');
       badge.className = 'tile-badge';
