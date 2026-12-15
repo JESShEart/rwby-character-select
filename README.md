@@ -27,7 +27,7 @@ npm run preview  # serve the production build
 
 ```
 index.html          the stage and its three screens
-public/img/         character art, stripes and the logo
+public/img/         the logo; character cutouts in public/img/cutouts/
 public/audio/       intro music and voice lines
 src/teams.js        the team roster: every team and member lives here
 src/main.js         wires the screens together
@@ -42,15 +42,28 @@ src/style.css       all styles, in stage pixels
 ## Adding a team or character art
 
 1. Add the team to `src/teams.js` with its acronym, spoken name, colors and
-   four members. A member without `art` shows as a "?" tile in its color.
-2. When art is ready, add it under `public/img/` and point the member's `art`
-   at it:
-   - `<id>.png`: full portrait, 253 × 620 (or 506 × 1240 for sharper screens)
-   - `<id>-black.png`: silhouette at the same size
-   - `<id>-bg.png`: a thin vertical strip used for the bottom color band
+   four members. A member without a `cutout` shows as a "?" tile in its color.
+2. When art is ready, add a **cutout** under `public/img/cutouts/<id>.png` and
+   set the member's `cutout` to it. A cutout is a transparent PNG of the
+   character alone: no background and no letter. About 253 × 660 (or double
+   that for sharper screens), with the head near the top.
+   - The tile background is drawn in CSS from the member's `color`.
+   - The big letter is the member's letter of the team acronym, set in Cinzel.
+   - The black silhouette is the cutout with a CSS filter, so no separate
+     silhouette image is needed.
 3. Add a voice line under `public/audio/` and set `voice`.
-4. Optionally give the team its own particle `effect` (see `src/particles.js`).
+4. If the cutout is AI-generated, set `aiGenerated: true` so the tile is
+   labeled.
+5. Optionally give the team its own particle `effect` (see `src/particles.js`).
    Without one it gets glowing motes in the team colors.
+
+## Fonts
+
+Display text (headings, names, tile letters, team acronyms) uses
+[Cinzel](https://fonts.google.com/specimen/Cinzel), and small UI text uses
+[Josefin Sans](https://fonts.google.com/specimen/Josefin+Sans). Both are under
+the SIL Open Font License and are bundled from npm (`@fontsource`), so the site
+loads no external font services.
 
 ## Deploying
 

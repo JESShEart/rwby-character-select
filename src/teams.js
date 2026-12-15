@@ -1,8 +1,9 @@
 // The team roster: the single source of truth for the select screen.
 //
 // Adding a team means adding one entry here (and its art, when there is some).
-// Members are listed in acronym order. A member without art is a placeholder:
-// leave out `art` and it shows as a "?" tile in its accent color.
+// Members are listed in acronym order; each tile shows its member's letter of
+// the acronym in the display font. A member without a cutout is a placeholder:
+// leave out `cutout` and it shows as a "?" tile in its accent color.
 //
 // Team fields
 //   id        short lowercase id, used in file names
@@ -18,17 +19,12 @@
 // Member fields
 //   id        short lowercase id, used in file names
 //   name      full name
-//   color     accent color for glow, border and stripe
-//   art       optional { portrait, silhouette, stripe } image paths; add
-//             aiGenerated: true when the art is AI-generated, which labels
-//             the tile as such
-//   voice     optional voice line played on pick
-
-const rwbyArt = (id) => ({
-  portrait: `img/${id}.png`,
-  silhouette: `img/${id}-black.png`,
-  stripe: `img/${id}-bg.png`,
-});
+//   color       accent color for the tile background, glow and stripe
+//   cutout      optional transparent PNG of the character (no letter, no
+//               background); shown black as a silhouette until selected
+//   aiGenerated optional; true when the cutout is AI-generated, which labels
+//               the tile as such
+//   voice       optional voice line played on pick
 
 export const teams = [
   {
@@ -39,10 +35,10 @@ export const teams = [
     heading: 'Select Your Huntress',
     effect: { kind: 'petals', colors: ['#d11a2a', '#ff6b7a', '#9e0f1c', '#ffd1d6'] },
     members: [
-      { id: 'ruby', name: 'Ruby Rose', color: '#ff2a2a', art: rwbyArt('ruby'), voice: 'audio/ruby.m4a' },
-      { id: 'weiss', name: 'Weiss Schnee', color: '#ffffff', art: rwbyArt('weiss'), voice: 'audio/weiss.m4a' },
-      { id: 'blake', name: 'Blake Belladonna', color: '#8a8a8a', art: rwbyArt('blake'), voice: 'audio/blake.m4a' },
-      { id: 'yang', name: 'Yang Xiao Long', color: '#ffd500', art: rwbyArt('yang'), voice: 'audio/yang.m4a' },
+      { id: 'ruby', name: 'Ruby Rose', color: '#ff2a2a', cutout: 'img/cutouts/ruby.png', voice: 'audio/ruby.m4a' },
+      { id: 'weiss', name: 'Weiss Schnee', color: '#9fc4ff', cutout: 'img/cutouts/weiss.png', voice: 'audio/weiss.m4a' },
+      { id: 'blake', name: 'Blake Belladonna', color: '#8a7aa8', cutout: 'img/cutouts/blake.png', voice: 'audio/blake.m4a' },
+      { id: 'yang', name: 'Yang Xiao Long', color: '#ffd500', cutout: 'img/cutouts/yang.png', voice: 'audio/yang.m4a' },
     ],
   },
   {
@@ -109,7 +105,7 @@ export const teams = [
 
 export const DEFAULT_HEADING = 'Select Your Hunter';
 
-export const hasArt = (member) => Boolean(member.art);
+export const hasCutout = (member) => Boolean(member.cutout);
 
 export const effectFor = (team) =>
   team.effect ?? { kind: 'motes', colors: team.colors };

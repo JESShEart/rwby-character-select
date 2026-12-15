@@ -1,3 +1,7 @@
+import '@fontsource/cinzel/500.css';
+import '@fontsource/cinzel/700.css';
+import '@fontsource/josefin-sans/300.css';
+import '@fontsource/josefin-sans/400.css';
 import './style.css';
 import { teams, effectFor, DEFAULT_HEADING } from './teams.js';
 import { fitStage } from './stage.js';
@@ -37,9 +41,7 @@ function showScreen(name) {
 function setStripe(member) {
   const stripe = $('#stripe');
   stripe.style.setProperty('--accent', member?.color ?? 'transparent');
-  stripe.style.backgroundImage = member?.art?.stripe ? `url("${member.art.stripe}")` : '';
   stripe.classList.toggle('active', Boolean(member));
-  stripe.classList.toggle('image', Boolean(member?.art?.stripe));
 }
 
 function renderSlots() {

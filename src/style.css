@@ -14,7 +14,8 @@ body {
 }
 
 body {
-  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --display: "Cinzel", "Trajan Pro", Georgia, serif;
+  font-family: "Josefin Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   color: white;
 }
 
@@ -71,12 +72,6 @@ button {
   opacity: 0;
   transition: opacity 0.4s;
   background: linear-gradient(to top, var(--accent), transparent);
-}
-
-#stripe.image {
-  background-repeat: repeat-x;
-  background-position: bottom;
-  background-size: 54px 540px;
 }
 
 #stripe.active {
@@ -144,10 +139,11 @@ button {
 
 .heading {
   margin: 0;
-  padding-top: 34px;
+  padding-top: 44px;
   text-align: center;
-  font-size: 120px;
-  font-weight: 300;
+  font-family: var(--display);
+  font-size: 88px;
+  font-weight: 500;
   letter-spacing: 0.02em;
 }
 
@@ -195,6 +191,7 @@ button {
 }
 
 .team-acronym {
+  font-family: var(--display);
   font-size: 104px;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -243,19 +240,43 @@ button {
   height: 660px;
   padding: 0;
   overflow: hidden;
-  background: #0a0a0a;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--accent) 70%, black),
+    color-mix(in srgb, var(--accent) 25%, black) 70%,
+    black
+  );
   border: 4px solid black;
   border-radius: 6px;
   cursor: pointer;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.tile img {
+/* The cutout is a black silhouette until the tile is active. */
+.tile-cutout {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: top;
+  filter: brightness(0);
+  transition: filter 0.25s;
+}
+
+.tile-letter {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 40px;
+  font-family: var(--display);
+  font-size: 200px;
+  font-weight: 700;
+  line-height: 1;
+  color: white;
+  text-shadow: 0 0 16px var(--accent), 0 0 36px var(--accent);
+  opacity: 0;
+  transition: opacity 0.25s;
 }
 
 .tile-badge {
@@ -270,11 +291,6 @@ button {
   text-align: center;
 }
 
-.tile-portrait {
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-
 .tile:hover,
 .tile:focus-visible,
 .tile.picked {
@@ -287,35 +303,42 @@ button {
   box-shadow: 0 0 40px var(--accent);
 }
 
-.tile:hover .tile-portrait,
-.tile:focus-visible .tile-portrait,
-.tile.picked .tile-portrait {
+.tile:hover .tile-cutout,
+.tile:focus-visible .tile-cutout,
+.tile.picked .tile-cutout {
+  filter: none;
+}
+
+.tile:hover .tile-letter,
+.tile:focus-visible .tile-letter,
+.tile.picked .tile-letter {
   opacity: 1;
 }
 
-.tile.placeholder {
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--accent) 45%, black), black 75%);
-}
-
 .tile-mark {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 140px;
+  font-family: var(--display);
   font-size: 220px;
-  font-weight: 200;
-  color: var(--accent);
-  opacity: 0.55;
-  transition: opacity 0.2s;
+  color: black;
+  opacity: 0.7;
 }
 
 .tile:hover .tile-mark,
 .tile:focus-visible .tile-mark,
 .tile.picked .tile-mark {
-  opacity: 1;
+  color: var(--accent);
+  opacity: 0.5;
 }
 
 #name {
   margin: 14px 0 0;
   text-align: center;
-  font-size: 108px;
-  font-weight: 300;
+  font-family: var(--display);
+  font-size: 92px;
+  font-weight: 500;
   text-shadow: 0 0 12px black;
   position: relative;
   z-index: 6;
