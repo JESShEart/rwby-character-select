@@ -47,17 +47,37 @@ export function createWheel(root, teams, { onFocus, onPick }) {
     return offset;
   }
 
+  // Position a card at an offset from the focused slot.
+  function place(card, offset) {
+    const distance = Math.abs(offset);
+    const hidden = distance > VISIBLE;
+    card.style.transform = `translate(-50%, -50%) translateY(${offset * SPACING}px) scale(${Math.max(0.2, 1 - distance * 0.2)})`;
+    card.style.opacity = hidden ? 0 : 1 - distance * 0.35;
+    card.style.zIndex = 10 - distance;
+    card.setAttribute('aria-hidden', String(hidden));
+  }
+
+  const lastOffsets = new Map();
+
   function render() {
     cards.forEach((card, index) => {
       const offset = offsetOf(index);
-      const distance = Math.abs(offset);
-      const hidden = distance > VISIBLE;
-      card.style.transform = `translate(-50%, -50%) translateY(${offset * SPACING}px) scale(${1 - distance * 0.2})`;
-      card.style.opacity = hidden ? 0 : 1 - distance * 0.35;
-      card.style.zIndex = 10 - distance;
+      const previous = lastOffsets.get(card);
+
+      // A card that wraps from one end of the wheel to the other jumps,
+      // hidden, to just beyond its new end, then rolls in from there like
+      // its neighbors, instead of sweeping across the whole wheel.
+      if (previous !== undefined && Math.abs(offset - previous) > teams.length / 2) {
+        card.style.transition = 'none';
+        place(card, offset + Math.sign(offset || -previous));
+        void card.offsetWidth;
+        card.style.transition = '';
+      }
+
+      place(card, offset);
+      lastOffsets.set(card, offset);
       card.classList.toggle('focused', offset === 0);
       card.tabIndex = offset === 0 ? 0 : -1;
-      card.setAttribute('aria-hidden', String(hidden));
     });
   }
 
