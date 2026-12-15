@@ -119,7 +119,8 @@ export function runTeamTransition({ stage, focusedCard, otherCards, tiles, wheel
           { offset: 0.12, transform: at(startX, startY, ratio), color, opacity: 1 },
           { offset: 0.6, transform: at(endX, endY, 1), color: 'white', opacity: 1, textShadow: `0 0 30px ${accent}` },
           { offset: 0.75, transform: at(endX, endY, 1), color: 'white', opacity: 1, textShadow: `0 0 30px ${accent}` },
-          { offset: 1, transform: at(endX, endY, 1), color: 'black', opacity: 0, textShadow: `0 0 0 ${accent}` },
+          // End on the idle tile letter: white, faint, no glow.
+          { offset: 1, transform: at(endX, endY, 1), color: 'white', opacity: 0.16, textShadow: `0 0 0 ${accent}` },
         ],
         timing,
       ),
@@ -169,5 +170,125 @@ export function runTeamTransition({ stage, focusedCard, otherCards, tiles, wheel
     animations.forEach((a) => a.cancel());
     overlay.remove();
     sourceLetters.forEach((span) => (span.style.visibility = ''));
+  });
+}
+
+let pickAnimations = [];
+
+// Where in the name the tile's letter should land: the start of the first
+// word beginning with it (the "R" of "Lie Ren"), else its first occurrence,
+// else -1 (land in the middle).
+function landingIndex(name, letter) {
+  const want = letter.toLowerCase();
+  const word = /\S+/g;
+  let m;
+  while ((m = word.exec(name))) {
+    if (m[0][0].toLowerCase() === want) return m.index;
+  }
+  return name.toLowerCase().indexOf(want);
+}
+
+// The box of characters [start, end) of an element's text, in stage pixels.
+function charBox(el, start, end, stageRect, scale) {
+  const range = document.createRange();
+  range.setStart(el.firstChild, start);
+  range.setEnd(el.firstChild, end);
+  const r = range.getBoundingClientRect();
+  return {
+    x: (r.left - stageRect.left) / scale,
+    y: (r.top - stageRect.top) / scale,
+    w: r.width / scale,
+    h: r.height / scale,
+  };
+}
+
+/**
+ * On pick: the tile's letter pops off the card, flies down and lands on its
+ * matching letter in the name banner, holds for a beat, then the name
+ * expands outward from that letter while the art reveals.
+ *
+ * @param {object} p
+ * @param {HTMLElement} p.stage
+ * @param {HTMLElement} p.tile     the picked tile
+ * @param {HTMLElement} p.nameEl   the name banner, already holding the name
+ */
+export function runLetterToName({ stage, tile, nameEl }) {
+  pickAnimations.forEach((a) => a.cancel());
+  pickAnimations = [];
+  stage.querySelectorAll('.pick-layer').forEach((el) => el.remove());
+  if (reducedMotion.matches || !nameEl.firstChild) return;
+
+  const stageRect = stage.getBoundingClientRect();
+  const scale = stageRect.width / stage.offsetWidth;
+  const letter = tile.querySelector('.tile-letter');
+  const from = textBox(letter, stageRect, scale);
+  const banner = box(nameEl, stageRect, scale);
+  const whole = textBox(nameEl, stageRect, scale);
+  const name = nameEl.textContent;
+  const index = landingIndex(name, letter.textContent);
+  const spot = index >= 0 ? charBox(nameEl, index, index + 1, stageRect, scale) : { ...whole, x: whole.x + whole.w / 2, w: 0 };
+  const accent = getComputedStyle(tile).getPropertyValue('--accent').trim() || 'white';
+
+  const overlay = document.createElement('div');
+  overlay.className = 'transition-layer pick-layer';
+  stage.append(overlay);
+
+  const clone = document.createElement('span');
+  clone.className = 'transition-letter';
+  clone.textContent = letter.textContent;
+  const fromC = center(from);
+  clone.style.left = `${fromC.x}px`;
+  clone.style.top = `${fromC.y}px`;
+  clone.style.fontSize = getComputedStyle(letter).fontSize;
+  clone.style.color = 'white';
+  overlay.append(clone);
+
+  const at = (dx, dy, s) => `translate(-50%, -50%) translate(${dx}px, ${dy}px) scale(${s})`;
+  const glow = (r) => `0 0 ${r}px ${accent}, 0 0 ${r * 2}px ${accent}`;
+  const spotC = center(spot);
+  const land = index >= 0 ? spot.h / from.h : (whole.h / from.h) * 1.1;
+  const dx = spotC.x - fromC.x;
+  const dy = spotC.y - fromC.y;
+  const timing = { duration: 1250, fill: 'both' };
+
+  // Clip the banner to just the landing letter, then open it out to the
+  // whole name. Insets are in px from the banner's own edges.
+  const left = Math.max(0, spot.x - banner.x);
+  const right = Math.max(0, banner.x + banner.w - (spot.x + spot.w));
+  const justLetter = `inset(0 ${right}px 0 ${left}px)`;
+  const wholeName = 'inset(0 0px 0 0px)';
+
+  pickAnimations.push(
+    clone.animate(
+      [
+        { offset: 0, transform: at(0, 0, 1), opacity: 1, textShadow: glow(14), easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' },
+        // Pop off the card.
+        { offset: 0.14, transform: at(0, -40, 1.3), opacity: 1, textShadow: glow(32), easing: 'cubic-bezier(0.55, 0, 0.75, 0.2)' },
+        // Fly down and land, with a little squash on impact.
+        { offset: 0.42, transform: `${at(dx, dy, land)} scale(1.12, 0.88)`, opacity: 1, textShadow: glow(24), easing: 'ease-out' },
+        { offset: 0.5, transform: at(dx, dy, land), opacity: 1, textShadow: glow(40) },
+        // Hold for a beat, then hand over to the banner's own letter.
+        { offset: 0.62, transform: at(dx, dy, land), opacity: 1, textShadow: glow(18) },
+        { offset: 0.7, transform: at(dx, dy, land), opacity: 0, textShadow: glow(10) },
+        { offset: 1, transform: at(dx, dy, land), opacity: 0 },
+      ],
+      timing,
+    ),
+    nameEl.animate(
+      [
+        { offset: 0, clipPath: justLetter, opacity: 0 },
+        { offset: 0.6, clipPath: justLetter, opacity: 0 },
+        { offset: 0.66, clipPath: justLetter, opacity: 1, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' },
+        { offset: 1, clipPath: wholeName, opacity: 1 },
+      ],
+      timing,
+    ),
+  );
+
+  Promise.all(pickAnimations.map((a) => a.finished.catch(() => {}))).then(() => {
+    if (!overlay.isConnected) return;
+    overlay.remove();
+    pickAnimations.forEach((a) => a.cancel());
+    pickAnimations = [];
   });
 }

@@ -9,7 +9,7 @@ import { playMusic, playVoice, isMuted, setMuted, onMuteChange } from './audio.j
 import { createParticles } from './particles.js';
 import { createWheel } from './wheel.js';
 import { createSelect } from './select.js';
-import { runTeamTransition } from './transition.js';
+import { runTeamTransition, runLetterToName } from './transition.js';
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -87,21 +87,16 @@ const wheel = createWheel($('#wheel'), teams, {
 });
 
 const select = createSelect($('#tiles'), {
-  onPreview: (member) => {
-    if (select.pickedMember()) return;
-    $('#name').textContent = member.name;
-    $('#name').classList.add('preview');
-  },
-  onPick: (member) => {
+  // The name stays hidden until a pick, so the letter-to-name reveal lands.
+  onPreview: () => {},
+  onPick: (member, tile) => {
     players[0].team = currentTeam;
     players[0].member = member;
     playVoice(member.voice);
     setStripe(member);
     const name = $('#name');
     name.textContent = member.name;
-    name.classList.remove('preview', 'reveal');
-    void name.offsetWidth; // restart the reveal animation
-    name.classList.add('reveal');
+    runLetterToName({ stage, tile, nameEl: name });
     renderSlots();
   },
 });

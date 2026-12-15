@@ -43,8 +43,16 @@ export function createSelect(root, { onPreview, onPick }) {
       tile.setAttribute('aria-label', `${member.name} (AI-generated art)`);
     }
 
-    tile.addEventListener('pointerenter', () => onPreview(member));
-    tile.addEventListener('focus', () => onPreview(member));
+    // One cursor: hovering moves focus, so mouse and keyboard look the same.
+    // (Not on touch, where the first tap is the preview.)
+    tile.addEventListener('pointerenter', (event) => {
+      if (event.pointerType !== 'touch') tile.focus({ preventScroll: true });
+    });
+    tile.addEventListener('focus', () => {
+      tiles.forEach((t) => t.classList.toggle('cursor', t === tile));
+      onPreview(member);
+    });
+    tile.addEventListener('blur', () => tile.classList.remove('cursor'));
     tile.addEventListener('pointerdown', (event) => {
       // On touch, the first tap only previews.
       tile.dataset.previewOnly =
@@ -66,7 +74,7 @@ export function createSelect(root, { onPreview, onPick }) {
     tiles.forEach((tile) => tile.classList.remove('picked'));
     void tiles[index].offsetWidth; // restart the reveal flash on a re-pick
     tiles[index].classList.add('picked');
-    onPick(members[index]);
+    onPick(members[index], tiles[index]);
   }
 
   function move(delta) {
