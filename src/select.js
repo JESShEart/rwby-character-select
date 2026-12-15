@@ -63,7 +63,9 @@ export function createSelect(root, { onPreview, onPick }) {
 
   function lock(index) {
     picked = index;
-    tiles.forEach((tile, i) => tile.classList.toggle('picked', i === index));
+    tiles.forEach((tile) => tile.classList.remove('picked'));
+    void tiles[index].offsetWidth; // restart the reveal flash on a re-pick
+    tiles[index].classList.add('picked');
     onPick(members[index]);
   }
 

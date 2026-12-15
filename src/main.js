@@ -17,10 +17,17 @@ const TITLE_EFFECT = effectFor(teams[0]);
 
 // Player slots. Single player for now; the strip is built to hold up to four
 // players who pick in turn.
-const players = [{ label: 'P1', team: null, member: null }];
+const players = [{ label: 'P1', color: '#ff3b3b', team: null, member: null }];
 
 const stage = $('#stage');
 fitStage(stage);
+
+// The active player's cursor color and tag.
+function setActivePlayer(player) {
+  stage.style.setProperty('--player', player.color);
+  stage.style.setProperty('--player-label', `"${player.label}"`);
+}
+setActivePlayer(players[0]);
 const particles = createParticles($('#particles'));
 
 const screens = {
@@ -51,6 +58,7 @@ function renderSlots() {
       const slot = document.createElement('div');
       slot.className = 'player-slot';
       slot.style.setProperty('--accent', player.member?.color ?? '#555');
+      slot.style.setProperty('--slot-player', player.color);
       const label = document.createElement('span');
       label.className = 'slot-label';
       label.textContent = player.label;

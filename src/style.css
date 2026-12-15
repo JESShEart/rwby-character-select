@@ -235,6 +235,14 @@ button {
   margin-top: 40px;
 }
 
+/* Tile states
+   idle      black silhouette on the member's color
+   hover     still a silhouette, rim-lit in the member's color, letter lit,
+             tile lifted
+   focus     the player's cursor: corner brackets and a P1 tag in the
+             player's color (stacks with hover)
+   picked    the only state that reveals the art, with a flash and glow */
+
 .tile {
   position: relative;
   height: 660px;
@@ -249,10 +257,10 @@ button {
   border: 4px solid black;
   border-radius: 6px;
   cursor: pointer;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+  transition: transform 0.2s ease, border-color 0.2s, box-shadow 0.2s;
 }
 
-/* The cutout is a black silhouette until the tile is active. */
 .tile-cutout {
   position: absolute;
   inset: 0;
@@ -261,7 +269,7 @@ button {
   object-fit: cover;
   object-position: top;
   filter: brightness(0);
-  transition: filter 0.25s;
+  transition: filter 0.2s;
 }
 
 .tile-letter {
@@ -274,9 +282,19 @@ button {
   font-weight: 700;
   line-height: 1;
   color: white;
-  text-shadow: 0 0 16px var(--accent), 0 0 36px var(--accent);
   opacity: 0;
-  transition: opacity 0.25s;
+  transition: opacity 0.2s, text-shadow 0.2s;
+}
+
+.tile-mark {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 140px;
+  font-family: var(--display);
+  font-size: 220px;
+  color: black;
+  opacity: 0.7;
 }
 
 .tile-badge {
@@ -291,46 +309,104 @@ button {
   text-align: center;
 }
 
-.tile:hover,
-.tile:focus-visible,
-.tile.picked {
-  border-color: var(--accent);
-  outline: none;
+/* Hover: rim light around the silhouette. */
+.tile:hover:not(.picked) {
+  transform: translateY(-10px);
+  border-color: color-mix(in srgb, var(--accent) 60%, black);
 }
 
-.tile:hover,
-.tile:focus-visible {
-  box-shadow: 0 0 40px var(--accent);
+.tile:hover:not(.picked) .tile-cutout {
+  filter: brightness(0) drop-shadow(0 0 2px var(--accent)) drop-shadow(0 0 10px var(--accent));
 }
 
-.tile:hover .tile-cutout,
-.tile:focus-visible .tile-cutout,
-.tile.picked .tile-cutout {
-  filter: none;
+.tile:hover:not(.picked) .tile-letter {
+  opacity: 0.9;
+  text-shadow: 0 0 10px var(--accent);
 }
 
-.tile:hover .tile-letter,
-.tile:focus-visible .tile-letter,
-.tile.picked .tile-letter {
+.tile:hover:not(.picked) .tile-mark {
+  color: var(--accent);
+  opacity: 0.45;
+}
+
+/* Focus: the player's cursor. */
+.tile::before,
+.tile::after {
+  content: "";
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+  z-index: 2;
+}
+
+.tile::after {
+  --c: var(--player);
+  --len: 56px;
+  --w: 7px;
+  inset: 6px;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--len) var(--w) no-repeat,
+    linear-gradient(var(--c), var(--c)) top left / var(--w) var(--len) no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / var(--len) var(--w) no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / var(--w) var(--len) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / var(--len) var(--w) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / var(--w) var(--len) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / var(--len) var(--w) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / var(--w) var(--len) no-repeat;
+  filter: drop-shadow(0 0 6px var(--player));
+}
+
+.tile::before {
+  content: var(--player-label);
+  top: 18px;
+  left: 18px;
+  padding: 2px 10px;
+  background: var(--player);
+  color: black;
+  font-weight: 700;
+  font-size: 24px;
+  border-radius: 3px;
+}
+
+.tile:focus-visible::before,
+.tile:focus-visible::after {
   opacity: 1;
 }
 
-.tile-mark {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 140px;
-  font-family: var(--display);
-  font-size: 220px;
-  color: black;
-  opacity: 0.7;
+.tile:focus-visible::after {
+  animation: cursor-pulse 1.2s ease-in-out infinite;
 }
 
-.tile:hover .tile-mark,
-.tile:focus-visible .tile-mark,
+@keyframes cursor-pulse {
+  50% { inset: 12px; }
+}
+
+/* Picked: the full reveal. */
+.tile.picked {
+  border-color: var(--accent);
+  box-shadow: 0 0 50px var(--accent);
+}
+
+.tile.picked .tile-cutout {
+  filter: none;
+  animation: reveal-flash 0.6s ease-out;
+}
+
+.tile.picked .tile-letter {
+  opacity: 1;
+  text-shadow: 0 0 16px var(--accent), 0 0 36px var(--accent);
+}
+
 .tile.picked .tile-mark {
   color: var(--accent);
-  opacity: 0.5;
+  opacity: 0.8;
+}
+
+@keyframes reveal-flash {
+  0% { filter: brightness(0); }
+  25% { filter: brightness(3) saturate(0); }
+  100% { filter: none; }
 }
 
 #name {
@@ -383,7 +459,7 @@ button {
 }
 
 .slot-label {
-  background: var(--accent);
+  background: var(--slot-player);
   color: black;
   font-weight: 700;
   padding: 2px 10px;
