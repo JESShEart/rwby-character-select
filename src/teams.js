@@ -19,7 +19,9 @@
 //   id        short lowercase id, used in file names
 //   name      full name
 //   color     accent color for glow, border and stripe
-//   art       optional { portrait, silhouette, stripe } image paths
+//   art       optional { portrait, silhouette, stripe } image paths; add
+//             aiGenerated: true when the art is AI-generated, which labels
+//             the tile as such
 //   voice     optional voice line played on pick
 
 const rwbyArt = (id) => ({

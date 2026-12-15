@@ -25,6 +25,13 @@ export function createSelect(root, { onPreview, onPick }) {
       portrait.src = member.art.portrait;
       portrait.alt = '';
       tile.append(silhouette, portrait);
+      if (member.art.aiGenerated) {
+        const badge = document.createElement('span');
+        badge.className = 'tile-badge';
+        badge.textContent = 'AI-generated art';
+        tile.append(badge);
+        tile.setAttribute('aria-label', `${member.name} (AI-generated art)`);
+      }
     } else {
       tile.classList.add('placeholder');
       const mark = document.createElement('span');
