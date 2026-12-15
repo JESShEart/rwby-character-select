@@ -1,0 +1,113 @@
+// The team roster: the single source of truth for the select screen.
+//
+// Adding a team means adding one entry here (and its art, when there is some).
+// Members are listed in acronym order. A member without art is a placeholder:
+// leave out `art` and it shows as a "?" tile in its accent color.
+//
+// Team fields
+//   id        short lowercase id, used in file names
+//   acronym   the four letters shown on the wheel
+//   spoken    how the name is said ("Juniper")
+//   colors    team palette, used for the wheel card and the default particles
+//   heading   optional heading for the character screen
+//   music     optional track to play when the team is picked
+//   effect    optional particle effect ({ kind, colors }); defaults to
+//             motes in the team colors
+//   members   four members
+//
+// Member fields
+//   id        short lowercase id, used in file names
+//   name      full name
+//   color     accent color for glow, border and stripe
+//   art       optional { portrait, silhouette, stripe } image paths
+//   voice     optional voice line played on pick
+
+const rwbyArt = (id) => ({
+  portrait: `img/${id}.png`,
+  silhouette: `img/${id}-black.png`,
+  stripe: `img/${id}-bg.png`,
+});
+
+export const teams = [
+  {
+    id: 'rwby',
+    acronym: 'RWBY',
+    spoken: 'Ruby',
+    colors: ['#d11a2a', '#f2f2f2', '#2b2b2b', '#f5c518'],
+    heading: 'Select Your Huntress',
+    effect: { kind: 'petals', colors: ['#d11a2a', '#ff6b7a', '#9e0f1c', '#ffd1d6'] },
+    members: [
+      { id: 'ruby', name: 'Ruby Rose', color: '#ff2a2a', art: rwbyArt('ruby'), voice: 'audio/ruby.m4a' },
+      { id: 'weiss', name: 'Weiss Schnee', color: '#ffffff', art: rwbyArt('weiss'), voice: 'audio/weiss.m4a' },
+      { id: 'blake', name: 'Blake Belladonna', color: '#8a8a8a', art: rwbyArt('blake'), voice: 'audio/blake.m4a' },
+      { id: 'yang', name: 'Yang Xiao Long', color: '#ffd500', art: rwbyArt('yang'), voice: 'audio/yang.m4a' },
+    ],
+  },
+  {
+    id: 'jnpr',
+    acronym: 'JNPR',
+    spoken: 'Juniper',
+    colors: ['#e8c766', '#e8679a', '#c8582a', '#3f9a62'],
+    members: [
+      { id: 'jaune', name: 'Jaune Arc', color: '#e8c766' },
+      { id: 'nora', name: 'Nora Valkyrie', color: '#e8679a' },
+      { id: 'pyrrha', name: 'Pyrrha Nikos', color: '#d4622c' },
+      { id: 'ren', name: 'Lie Ren', color: '#3f9a62' },
+    ],
+  },
+  {
+    id: 'strq',
+    acronym: 'STRQ',
+    spoken: 'Stark',
+    colors: ['#f4f4f4', '#e0a030', '#a0182a', '#7d8590'],
+    members: [
+      { id: 'summer', name: 'Summer Rose', color: '#f4f4f4' },
+      { id: 'taiyang', name: 'Taiyang Xiao Long', color: '#e0a030' },
+      { id: 'raven', name: 'Raven Branwen', color: '#c0182f' },
+      { id: 'qrow', name: 'Qrow Branwen', color: '#9aa3ad' },
+    ],
+  },
+  {
+    id: 'cfvy',
+    acronym: 'CFVY',
+    spoken: 'Coffee',
+    colors: ['#7a5340', '#b7482c', '#c9a46a', '#56794f'],
+    members: [
+      { id: 'coco', name: 'Coco Adel', color: '#9a6a50' },
+      { id: 'fox', name: 'Fox Alistair', color: '#c4522f' },
+      { id: 'velvet', name: 'Velvet Scarlatina', color: '#c9a46a' },
+      { id: 'yatsuhashi', name: 'Yatsuhashi Daichi', color: '#5f8a57' },
+    ],
+  },
+  {
+    id: 'sssn',
+    acronym: 'SSSN',
+    spoken: 'Sun',
+    colors: ['#e5b22c', '#c0303a', '#6b8e3a', '#3a7bd5'],
+    members: [
+      { id: 'sun', name: 'Sun Wukong', color: '#e5b22c' },
+      { id: 'scarlet', name: 'Scarlet David', color: '#c8323d' },
+      { id: 'sage', name: 'Sage Ayana', color: '#78a040' },
+      { id: 'neptune', name: 'Neptune Vasilias', color: '#3a8ae5' },
+    ],
+  },
+  {
+    id: 'fnki',
+    acronym: 'FNKI',
+    spoken: 'Funky',
+    colors: ['#4a4a5a', '#ff4fb3', '#3ad6e8', '#f5e14a'],
+    members: [
+      { id: 'flynt', name: 'Flynt Coal', color: '#8c8ca0' },
+      { id: 'neon', name: 'Neon Katt', color: '#ff4fb3' },
+      { id: 'fnki-k', name: 'Atlas student', color: '#3ad6e8' },
+      { id: 'fnki-i', name: 'Atlas student', color: '#f5e14a' },
+    ],
+  },
+];
+
+export const DEFAULT_HEADING = 'Select Your Hunter';
+
+export const hasArt = (member) => Boolean(member.art);
+
+export const effectFor = (team) =>
+  team.effect ?? { kind: 'motes', colors: team.colors };

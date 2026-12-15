@@ -1,58 +1,40 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-	<title>RWBY - Character Selection</title>
-	<link rel="stylesheet" type="text/css" href="css/rwby.css">
-	<link rel="stylesheet" type="text/css" href="sakurapetals/jquery-sakura.min.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RWBY - Character Selection</title>
+  <link rel="icon" href="img/logo.png">
 </head>
-
 <body>
+  <div id="stage">
+    <canvas id="particles" aria-hidden="true"></canvas>
+    <div id="stripe" aria-hidden="true"></div>
 
-<div id="title-screen">
-	<img id="title-logo" src="img/logo.png" alt="RWBY"/>
-	<button id="start-button" type="button" autofocus>Press Start</button>
-</div>
+    <section id="title-screen" class="screen" aria-label="Title">
+      <img class="title-logo" src="img/logo.png" alt="RWBY">
+      <button id="start-button" type="button">Press Start</button>
+    </section>
 
-<img id="logo" src="img/logo.png" alt="RWBY"/>
+    <section id="wheel-screen" class="screen" aria-label="Choose a team" hidden>
+      <img class="corner-logo" src="img/logo.png" alt="RWBY">
+      <h1 class="heading">Select Your Team</h1>
+      <div id="wheel"></div>
+      <p class="hint">&uarr; &darr; to browse &middot; Enter to choose</p>
+    </section>
 
-<div id="heading">
-Select Your Huntress
-</div>
+    <section id="select-screen" class="screen" aria-label="Choose a character" hidden>
+      <img class="corner-logo" src="img/logo.png" alt="RWBY">
+      <button id="back-button" type="button" aria-label="Back to teams">&larr; Teams</button>
+      <h1 class="heading" id="select-heading"></h1>
+      <div id="tiles"></div>
+      <p id="name" aria-live="polite"></p>
+    </section>
 
-<div id="menu">
-	<img id="ruby" src="img/ruby-black.png" alt="Ruby"/>
-	<img id="weiss" src="img/weiss-black.png" alt="Weiss"/>
-	<img id="blake" src="img/blake-black.png" alt="Blake"/>
-	<img id="yang" src="img/yang-black.png" alt="Yang"/>
-</div>
+    <div id="player-slots" aria-label="Players"></div>
+    <button id="mute-button" type="button" aria-pressed="false" aria-label="Mute">&#9835;</button>
+  </div>
 
-<div id="name">
-</div>
-
-<audio controls id="intro" class="player">
-	<source src="audio/intro.m4a" type="audio/mp4">
-</audio>
-
-<audio controls id="ruby-voice" class="player">
-	<source src="audio/ruby.m4a" type="audio/mp4">
-</audio>
-
-<audio controls id="weiss-voice" class="player">
-	<source src="audio/weiss.m4a" type="audio/mp4">
-</audio>
-
-<audio controls id="blake-voice" class="player">
-	<source src="audio/blake.m4a" type="audio/mp4">
-</audio>
-
-<audio controls id="yang-voice" class="player">
-	<source src="audio/yang.m4a" type="audio/mp4">
-</audio>
-
-<script src="js/jquery.js"></script>
-<script src="sakurapetals/jquery-sakura.min.js"></script>
-<script src="js/rwby.js"></script>
-
+  <script type="module" src="/src/main.js"></script>
 </body>
-</html>
+</html>

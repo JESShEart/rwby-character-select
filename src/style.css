@@ -1,0 +1,377 @@
+/* Everything lives on a fixed 1920 x 1080 stage, scaled to fit the window
+   (see stage.js). Sizes below are in stage pixels. */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: black;
+}
+
+body {
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  color: white;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+#stage {
+  --scale: 1;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  transform: translate(-50%, -50%) scale(var(--scale));
+  overflow: hidden;
+  background: black;
+}
+
+#particles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  animation: screen-in 0.45s ease-out;
+}
+
+@keyframes screen-in {
+  from { opacity: 0; transform: scale(1.03); }
+}
+
+/* ---------- Bottom stripe in the picked character's colors ---------- */
+
+#stripe {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 540px;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.4s;
+  background: linear-gradient(to top, var(--accent), transparent);
+}
+
+#stripe.image {
+  background-repeat: repeat-x;
+  background-position: bottom;
+  background-size: 54px 540px;
+}
+
+#stripe.active {
+  opacity: 1;
+}
+
+/* ---------- Title screen ---------- */
+
+#title-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 70px;
+}
+
+.title-logo {
+  height: 480px;
+}
+
+#start-button {
+  background: none;
+  border: 4px solid white;
+  border-radius: 6px;
+  font-size: 64px;
+  padding: 10px 48px;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  animation: blink 1.4s ease-in-out infinite;
+}
+
+#start-button:hover,
+#start-button:focus-visible {
+  animation: none;
+  box-shadow: 0 0 40px white;
+  outline: none;
+}
+
+@keyframes blink {
+  50% { opacity: 0.3; }
+}
+
+/* ---------- Shared screen chrome ---------- */
+
+.corner-logo {
+  position: absolute;
+  left: 54px;
+  top: 0;
+  height: 216px;
+}
+
+.heading {
+  margin: 0;
+  padding-top: 34px;
+  text-align: center;
+  font-size: 120px;
+  font-weight: 300;
+  letter-spacing: 0.02em;
+}
+
+.hint {
+  position: absolute;
+  bottom: 34px;
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  font-size: 28px;
+  opacity: 0.6;
+}
+
+/* ---------- Team wheel ---------- */
+
+#wheel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 210px;
+  height: 730px;
+}
+
+.team-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 760px;
+  height: 170px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(90deg, #000 0%, #151515 50%, #000 100%);
+  border: 3px solid #333;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.3s ease, opacity 0.3s ease, border-color 0.3s, box-shadow 0.3s;
+}
+
+.team-card.focused {
+  border-color: var(--team-a);
+  box-shadow: 0 0 50px var(--team-a), inset 0 0 40px color-mix(in srgb, var(--team-b) 35%, transparent);
+  outline: none;
+}
+
+.team-acronym {
+  font-size: 104px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  line-height: 1;
+  text-shadow: 0 0 18px rgba(0, 0, 0, 0.8);
+}
+
+.team-spoken {
+  font-size: 30px;
+  font-style: italic;
+  opacity: 0.75;
+  margin-top: 8px;
+}
+
+/* ---------- Character tiles ---------- */
+
+#back-button {
+  position: absolute;
+  right: 54px;
+  top: 54px;
+  background: none;
+  border: 3px solid #666;
+  border-radius: 6px;
+  font-size: 30px;
+  padding: 6px 22px;
+  cursor: pointer;
+}
+
+#back-button:hover,
+#back-button:focus-visible {
+  border-color: white;
+  outline: none;
+}
+
+#tiles {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 270px;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 40px;
+}
+
+.tile {
+  position: relative;
+  height: 660px;
+  padding: 0;
+  overflow: hidden;
+  background: #0a0a0a;
+  border: 4px solid black;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.tile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tile-portrait {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.tile:hover,
+.tile:focus-visible,
+.tile.picked {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.tile:hover,
+.tile:focus-visible {
+  box-shadow: 0 0 40px var(--accent);
+}
+
+.tile:hover .tile-portrait,
+.tile:focus-visible .tile-portrait,
+.tile.picked .tile-portrait {
+  opacity: 1;
+}
+
+.tile.placeholder {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--accent) 45%, black), black 75%);
+}
+
+.tile-mark {
+  font-size: 220px;
+  font-weight: 200;
+  color: var(--accent);
+  opacity: 0.55;
+  transition: opacity 0.2s;
+}
+
+.tile:hover .tile-mark,
+.tile:focus-visible .tile-mark,
+.tile.picked .tile-mark {
+  opacity: 1;
+}
+
+#name {
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 108px;
+  font-weight: 300;
+  text-shadow: 0 0 12px black;
+  position: relative;
+  z-index: 6;
+}
+
+#name.preview {
+  opacity: 0.4;
+}
+
+#name.reveal {
+  animation: reveal 0.6s ease-out;
+}
+
+@keyframes reveal {
+  from { opacity: 0; letter-spacing: 0.4em; }
+}
+
+/* ---------- Player slots and mute ---------- */
+
+#player-slots {
+  position: absolute;
+  left: 40px;
+  bottom: 30px;
+  display: flex;
+  gap: 16px;
+  z-index: 6;
+}
+
+#stage[data-screen="title"] #player-slots {
+  display: none;
+}
+
+.player-slot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 18px 8px 8px;
+  background: rgba(0, 0, 0, 0.7);
+  border: 3px solid var(--accent);
+  border-radius: 6px;
+  font-size: 24px;
+}
+
+.slot-label {
+  background: var(--accent);
+  color: black;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 4px;
+}
+
+#mute-button {
+  position: absolute;
+  right: 30px;
+  bottom: 30px;
+  z-index: 6;
+  width: 64px;
+  height: 64px;
+  background: rgba(0, 0, 0, 0.6);
+  border: 3px solid #666;
+  border-radius: 50%;
+  font-size: 30px;
+  cursor: pointer;
+}
+
+#mute-button.muted {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+#mute-button:hover,
+#mute-button:focus-visible {
+  border-color: white;
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
