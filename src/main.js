@@ -1,0 +1,149 @@
+import './style.css';
+import { teams, effectFor, DEFAULT_HEADING } from './teams.js';
+import { fitStage } from './stage.js';
+import { playMusic, playVoice, isMuted, setMuted, onMuteChange } from './audio.js';
+import { createParticles } from './particles.js';
+import { createWheel } from './wheel.js';
+import { createSelect } from './select.js';
+
+const $ = (selector) => document.querySelector(selector);
+
+const INTRO = 'audio/intro.m4a';
+const TITLE_EFFECT = effectFor(teams[0]);
+
+// Player slots. Single player for now; the strip is built to hold up to four
+// players who pick in turn.
+const players = [{ label: 'P1', team: null, member: null }];
+
+const stage = $('#stage');
+fitStage(stage);
+const particles = createParticles($('#particles'));
+
+const screens = {
+  title: $('#title-screen'),
+  wheel: $('#wheel-screen'),
+  select: $('#select-screen'),
+};
+let current = 'title';
+let currentTeam = null;
+
+function showScreen(name) {
+  current = name;
+  for (const [key, el] of Object.entries(screens)) el.hidden = key !== name;
+  stage.dataset.screen = name;
+}
+
+// Bottom stripe in the character's colors.
+function setStripe(member) {
+  const stripe = $('#stripe');
+  stripe.style.setProperty('--accent', member?.color ?? 'transparent');
+  stripe.style.backgroundImage = member?.art?.stripe ? `url("${member.art.stripe}")` : '';
+  stripe.classList.toggle('active', Boolean(member));
+  stripe.classList.toggle('image', Boolean(member?.art?.stripe));
+}
+
+function renderSlots() {
+  const root = $('#player-slots');
+  root.replaceChildren(
+    ...players.map((player) => {
+      const slot = document.createElement('div');
+      slot.className = 'player-slot';
+      slot.style.setProperty('--accent', player.member?.color ?? '#555');
+      const label = document.createElement('span');
+      label.className = 'slot-label';
+      label.textContent = player.label;
+      const pick = document.createElement('span');
+      pick.className = 'slot-pick';
+      pick.textContent = player.member
+        ? `${player.member.name} · ${player.team.acronym}`
+        : 'Choosing…';
+      slot.append(label, pick);
+      return slot;
+    }),
+  );
+}
+
+const wheel = createWheel($('#wheel'), teams, {
+  onFocus: (team) => particles.set(effectFor(team)),
+  onPick: (team) => openTeam(team),
+});
+
+const select = createSelect($('#tiles'), {
+  onPreview: (member) => {
+    if (select.pickedMember()) return;
+    $('#name').textContent = member.name;
+    $('#name').classList.add('preview');
+  },
+  onPick: (member) => {
+    players[0].team = currentTeam;
+    players[0].member = member;
+    playVoice(member.voice);
+    setStripe(member);
+    const name = $('#name');
+    name.textContent = member.name;
+    name.classList.remove('preview', 'reveal');
+    void name.offsetWidth; // restart the reveal animation
+    name.classList.add('reveal');
+    renderSlots();
+  },
+});
+
+function openTeam(team) {
+  currentTeam = team;
+  $('#select-heading').textContent = team.heading ?? DEFAULT_HEADING;
+  $('#name').textContent = '';
+  setStripe(null);
+  particles.set(effectFor(team));
+  if (team.music) playMusic(team.music);
+  showScreen('select');
+  select.show(team);
+}
+
+function openWheel() {
+  playVoice(null);
+  setStripe(null);
+  showScreen('wheel');
+  wheel.show();
+}
+
+function start() {
+  // Browsers only allow audio after the visitor interacts with the page.
+  playMusic(INTRO);
+  openWheel();
+}
+
+$('#start-button').addEventListener('click', start);
+$('#back-button').addEventListener('click', openWheel);
+
+const muteButton = $('#mute-button');
+const renderMute = (muted) => {
+  muteButton.classList.toggle('muted', muted);
+  muteButton.setAttribute('aria-pressed', String(muted));
+};
+muteButton.addEventListener('click', () => setMuted(!isMuted()));
+onMuteChange(renderMute);
+renderMute(isMuted());
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'm' || event.key === 'M') {
+    setMuted(!isMuted());
+    return;
+  }
+  if (current === 'wheel') {
+    if (event.key === 'ArrowUp') wheel.step(-1);
+    else if (event.key === 'ArrowDown') wheel.step(1);
+    else return;
+    event.preventDefault();
+  } else if (current === 'select') {
+    if (event.key === 'ArrowLeft') select.move(-1);
+    else if (event.key === 'ArrowRight') select.move(1);
+    else if (event.key === 'Escape' || event.key === 'Backspace') openWheel();
+    else return;
+    event.preventDefault();
+  }
+});
+
+showScreen('title');
+particles.set(TITLE_EFFECT);
+renderSlots();
+$('#start-button').focus();
