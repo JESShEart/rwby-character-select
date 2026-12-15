@@ -19,6 +19,10 @@ const TITLE_EFFECT = effectFor(teams[0]);
 // players who pick in turn.
 const players = [{ label: 'P1', color: '#ff3b3b', team: null, member: null }];
 
+// No context menu or image dragging, so it feels like a game.
+document.addEventListener('contextmenu', (event) => event.preventDefault());
+document.addEventListener('dragstart', (event) => event.preventDefault());
+
 const stage = $('#stage');
 fitStage(stage);
 
