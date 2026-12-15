@@ -1,6 +1,14 @@
-document.getElementById("intro").volume = 0.5;
+var intro = document.getElementById("intro");
+intro.volume = 0.5;
 
-$(['img/rwby.png','img/weiss.png','img/blake.png','img/yang.png'])
+// Browsers block audio until the visitor interacts with the page,
+// so the intro music starts from the title screen's button.
+$('#start-button').click(function(){
+	intro.play();
+	$('#title-screen').fadeOut("slow");
+});
+
+$(['img/ruby.png','img/weiss.png','img/blake.png','img/yang.png'])
 .each(function(){
 	$('<img/>')[0].src = this;
 });

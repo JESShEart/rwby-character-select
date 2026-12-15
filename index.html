@@ -9,40 +9,45 @@
 
 <body>
 
-<img id="logo" src="img/logo.png"/>
+<div id="title-screen">
+	<img id="title-logo" src="img/logo.png" alt="RWBY"/>
+	<button id="start-button" type="button" autofocus>Press Start</button>
+</div>
+
+<img id="logo" src="img/logo.png" alt="RWBY"/>
 
 <div id="heading">
 Select Your Huntress
 </div>
 
 <div id="menu">
-	<img id="ruby" src="img/ruby-black.png"/>
-	<img id="weiss" src="img/weiss-black.png"/>
-	<img id="blake" src="img/blake-black.png"/>
-	<img id="yang" src="img/yang-black.png"/>
+	<img id="ruby" src="img/ruby-black.png" alt="Ruby"/>
+	<img id="weiss" src="img/weiss-black.png" alt="Weiss"/>
+	<img id="blake" src="img/blake-black.png" alt="Blake"/>
+	<img id="yang" src="img/yang-black.png" alt="Yang"/>
 </div>
 
 <div id="name">
 </div>
 
-<audio controls autoplay id="intro" class="player">
-	<source src="audio/intro.m4a" type="audio/mpeg">
+<audio controls id="intro" class="player">
+	<source src="audio/intro.m4a" type="audio/mp4">
 </audio>
 
 <audio controls id="ruby-voice" class="player">
-	<source src="audio/ruby.m4a" type="audio/mpeg">
+	<source src="audio/ruby.m4a" type="audio/mp4">
 </audio>
 
 <audio controls id="weiss-voice" class="player">
-	<source src="audio/weiss.m4a" type="audio/mpeg">
+	<source src="audio/weiss.m4a" type="audio/mp4">
 </audio>
 
 <audio controls id="blake-voice" class="player">
-	<source src="audio/blake.m4a" type="audio/mpeg">
+	<source src="audio/blake.m4a" type="audio/mp4">
 </audio>
 
 <audio controls id="yang-voice" class="player">
-	<source src="audio/yang.m4a" type="audio/mpeg">
+	<source src="audio/yang.m4a" type="audio/mp4">
 </audio>
 
 <script src="js/jquery.js"></script>
@@ -50,4 +55,4 @@ Select Your Huntress
 <script src="js/rwby.js"></script>
 
 </body>
-</html>
+</html>

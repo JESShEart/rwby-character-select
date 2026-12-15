@@ -112,3 +112,48 @@ body {
 .player{
 	display:none;
 }
+
+#title-screen {
+	position:fixed;
+	inset:0;
+	z-index:10;
+	background:black;
+	display:flex;
+	flex-direction:column;
+	align-items:center;
+	justify-content:center;
+	gap:6vh;
+}
+
+#title-logo {
+	max-width:80vw;
+	height:45vh;
+	object-fit:contain;
+}
+
+#start-button {
+	background:none;
+	border:3px solid white;
+	border-radius:4px;
+	color:white;
+	font-size:6vh;
+	padding:1vh 4vh;
+	cursor:pointer;
+	text-transform:uppercase;
+	letter-spacing:0.2em;
+	animation:blink 1.4s ease-in-out infinite;
+}
+
+#start-button:hover, #start-button:focus-visible {
+	animation:none;
+	box-shadow:0 0 40px white;
+	outline:none;
+}
+
+@keyframes blink {
+	50% { opacity:0.3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#start-button { animation:none; }
+}
