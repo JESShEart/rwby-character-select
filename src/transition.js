@@ -82,13 +82,8 @@ export function runTeamTransition({ stage, focusedCard, otherCards, tiles, wheel
     if (!source || !target) return;
 
     const from = textBox(source, stageRect, scale);
-    // Letter spacing adds space after each glyph, which shifts the measured
-    // center to the right; take it off so the clone lines up exactly.
-    from.w -= parseFloat(getComputedStyle(source).letterSpacing) || 0;
     const to = textBox(target, stageRect, scale);
-    const fromC = center(from);
     const toC = center(to);
-    const ratio = from.h / to.h;
     const color = getComputedStyle(source).color;
     const accent = getComputedStyle(tile).getPropertyValue('--accent').trim() || 'white';
 
@@ -101,14 +96,30 @@ export function runTeamTransition({ stage, focusedCard, otherCards, tiles, wheel
     overlay.append(clone);
 
     const at = (dx, dy, s) => `translate(-50%, -50%) translate(${dx}px, ${dy}px) scale(${s})`;
+
+    // Line the clone up with the real letters by measuring it, rather than
+    // predicting it, so it starts and ends exactly on top of them. Left edges
+    // are matched (not centers) because the wheel letters' letter-spacing
+    // adds space only on their right.
+    const align = (goal, dx, dy, s) => {
+      clone.style.transform = at(dx, dy, s);
+      const got = textBox(clone, stageRect, scale);
+      return [dx + goal.x - got.x, dy + center(goal).y - center(got).y];
+    };
+    const [endX, endY] = align(to, 0, 0, 1);
+    const fromC = center(from);
+    const ratio = from.h / to.h;
+    const [startX, startY] = align(from, endX + fromC.x - toC.x, endY + fromC.y - toC.y, ratio);
+    clone.style.transform = '';
+
     animations.push(
       clone.animate(
         [
-          { offset: 0, transform: at(fromC.x - toC.x, fromC.y - toC.y, ratio), color, opacity: 1, textShadow: `0 0 0 ${accent}` },
-          { offset: 0.12, transform: at(fromC.x - toC.x, fromC.y - toC.y, ratio), color, opacity: 1 },
-          { offset: 0.6, transform: at(0, 0, 1), color: 'white', opacity: 1, textShadow: `0 0 30px ${accent}` },
-          { offset: 0.75, transform: at(0, 0, 1), color: 'white', opacity: 1, textShadow: `0 0 30px ${accent}` },
-          { offset: 1, transform: at(0, 0, 1), color: 'black', opacity: 0, textShadow: `0 0 0 ${accent}` },
+          { offset: 0, transform: at(startX, startY, ratio), color, opacity: 1, textShadow: `0 0 0 ${accent}` },
+          { offset: 0.12, transform: at(startX, startY, ratio), color, opacity: 1 },
+          { offset: 0.6, transform: at(endX, endY, 1), color: 'white', opacity: 1, textShadow: `0 0 30px ${accent}` },
+          { offset: 0.75, transform: at(endX, endY, 1), color: 'white', opacity: 1, textShadow: `0 0 30px ${accent}` },
+          { offset: 1, transform: at(endX, endY, 1), color: 'black', opacity: 0, textShadow: `0 0 0 ${accent}` },
         ],
         timing,
       ),
