@@ -1,43 +1,46 @@
 // The character tiles for one team. Hover, focus or a first tap previews a
 // character; a click, Enter or a second tap locks the pick.
 
-import { hasArt } from './teams.js';
+import { hasCutout } from './teams.js';
 
 export function createSelect(root, { onPreview, onPick }) {
   let tiles = [];
   let members = [];
   let picked = null;
 
-  function buildTile(member, index) {
+  function buildTile(member, index, letter) {
     const tile = document.createElement('button');
     tile.type = 'button';
     tile.className = 'tile';
     tile.style.setProperty('--accent', member.color);
     tile.setAttribute('aria-label', member.name);
 
-    if (hasArt(member)) {
-      const silhouette = new Image();
-      silhouette.className = 'tile-silhouette';
-      silhouette.src = member.art.silhouette;
-      silhouette.alt = '';
-      const portrait = new Image();
-      portrait.className = 'tile-portrait';
-      portrait.src = member.art.portrait;
-      portrait.alt = '';
-      tile.append(silhouette, portrait);
-      if (member.art.aiGenerated) {
-        const badge = document.createElement('span');
-        badge.className = 'tile-badge';
-        badge.textContent = 'AI-generated art';
-        tile.append(badge);
-        tile.setAttribute('aria-label', `${member.name} (AI-generated art)`);
-      }
+    if (hasCutout(member)) {
+      const cutout = new Image();
+      cutout.className = 'tile-cutout';
+      cutout.src = member.cutout;
+      cutout.alt = '';
+      tile.append(cutout);
     } else {
       tile.classList.add('placeholder');
       const mark = document.createElement('span');
       mark.className = 'tile-mark';
       mark.textContent = '?';
       tile.append(mark);
+    }
+
+    const initial = document.createElement('span');
+    initial.className = 'tile-letter';
+    initial.textContent = letter;
+    initial.setAttribute('aria-hidden', 'true');
+    tile.append(initial);
+
+    if (member.aiGenerated) {
+      const badge = document.createElement('span');
+      badge.className = 'tile-badge';
+      badge.textContent = 'AI-generated art';
+      tile.append(badge);
+      tile.setAttribute('aria-label', `${member.name} (AI-generated art)`);
     }
 
     tile.addEventListener('pointerenter', () => onPreview(member));
@@ -76,7 +79,7 @@ export function createSelect(root, { onPreview, onPick }) {
     show(team) {
       members = team.members;
       picked = null;
-      tiles = members.map(buildTile);
+      tiles = members.map((member, i) => buildTile(member, i, team.acronym[i] ?? member.name[0]));
       root.replaceChildren(...tiles);
       tiles[0].focus({ preventScroll: true });
     },
