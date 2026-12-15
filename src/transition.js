@@ -82,6 +82,9 @@ export function runTeamTransition({ stage, focusedCard, otherCards, tiles, wheel
     if (!source || !target) return;
 
     const from = textBox(source, stageRect, scale);
+    // Letter spacing adds space after each glyph, which shifts the measured
+    // center to the right; take it off so the clone lines up exactly.
+    from.w -= parseFloat(getComputedStyle(source).letterSpacing) || 0;
     const to = textBox(target, stageRect, scale);
     const fromC = center(from);
     const toC = center(to);
