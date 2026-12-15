@@ -58,9 +58,26 @@ Every push to `main` builds the site and publishes it to GitHub Pages through
 `.github/workflows/deploy.yml`. One-time setup: in the repository's
 **Settings → Pages**, set **Source** to **GitHub Actions**.
 
-## Credits
+## Disclaimer and credits
 
-RWBY and its characters belong to their respective owners. This is a
-non-commercial fan project.
+This is a non-commercial fan project, made out of love for RWBY and for what
+*RWBY: Grimm Eclipse* could have been. It is not affiliated with or endorsed
+by the rights holders, and nothing in it is offered for sale.
 
-<!-- TODO: credit the artists and sources for the character art and voice clips. -->
+- **RWBY**, its characters, names and artwork are the property of
+  Rooster Teeth Productions and the franchise's current rights holder,
+  VIZ Media.
+- **The logo, title treatment and overall UI style** are taken from or
+  inspired by *RWBY: Grimm Eclipse* (Rooster Teeth Games). They are not
+  the author's.
+- **The character portraits and silhouettes** are official RWBY art and screen
+  captures collected from the show, its releases and around the internet. They
+  are not the author's work, and the author makes no claim to them.
+- **Voice clips** are from the show and belong to their respective owners.
+- **AI-generated images**, if any are added for characters without official
+  art, will be labeled as AI-generated in `src/teams.js` and on their tile.
+
+If you hold rights to any of this material and would like it credited
+differently or removed, please open an issue.
+
+The code in `src/` is the only original work in this repository.
