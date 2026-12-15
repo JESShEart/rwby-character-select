@@ -1,0 +1,114 @@
+html {
+   min-height: 100%;   
+}
+
+body.ruby {
+	background-image:url('../img/ruby-bg.png');
+}
+body.weiss {
+	background-image:url('../img/weiss-bg.png');
+}
+body.blake {
+	background-image:url('../img/blake-bg.png');
+}
+body.yang {
+	background-image:url('../img/yang-bg.png');
+}
+body.ruby, body.weiss, body.blake, body.yang {
+	background-repeat:repeat-x;
+	background-position: bottom;
+	background-size:5vh;
+}
+
+body {
+	background:black;
+}
+
+#logo {
+	position:absolute;
+	padding-left:5vh;
+	height: 20vh;
+}
+
+#heading{
+	width:100%;
+	color:white;
+	padding-top:3vh;
+	font-size:12vh;
+	text-align:center;
+}
+
+#heading img{
+	height:10vh;
+	margin-top:5vh;
+}
+
+#menu {
+	width:100%;
+	text-align:center;
+}
+
+#menu img {
+	height:60vh;
+	margin-top:5vh;
+
+	border:3px solid black;
+	border-radius:4px;
+}
+
+#ruby.selected {
+	border:3px solid red;	
+}
+#ruby:hover {
+	border:3px solid red;
+	box-shadow: 0 0 40px red;
+	-webkit-box-shadow: 0 0 40px red;
+	-moz-box-shadow: 0 0 40px red;
+	-o-box-shadow: 0 0 40px red;
+	-ms-box-shadow: 0 0 40px red;
+}
+#weiss.selected {
+	border:3px solid white;
+}
+#weiss:hover {
+	border:3px solid white;
+	box-shadow: 0 0 40px white;
+	-webkit-box-shadow: 0 0 40px white;
+	-moz-box-shadow: 0 0 40px white;
+	-o-box-shadow: 0 0 40px white;
+	-ms-box-shadow: 0 0 40px white;
+}
+#blake.selected {
+	border:3px solid #777;
+}
+#blake:hover {  
+	border:3px solid #777;
+	box-shadow: 0 0 40px #777;
+	-webkit-box-shadow: 0 0 40px #777;
+	-moz-box-shadow: 0 0 40px #777;
+	-o-box-shadow: 0 0 40px #777;
+	-ms-box-shadow: 0 0 40px #777;
+}
+#yang.selected {
+	border:3px solid yellow;
+}
+#yang:hover {  
+	border:3px solid yellow;
+	box-shadow: 0 0 40px yellow;
+	-webkit-box-shadow: 0 0 40px yellow;
+	-moz-box-shadow: 0 0 40px yellow;
+	-o-box-shadow: 0 0 40px yellow;
+	-ms-box-shadow: 0 0 40px yellow;
+}
+
+#name {
+	width:100%;
+	color:white;
+	text-align:center;
+	font-size:10vh;
+	text-shadow: 0 0 10px black;
+}
+
+.player{
+	display:none;
+}
