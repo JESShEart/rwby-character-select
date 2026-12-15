@@ -87,11 +87,8 @@ const wheel = createWheel($('#wheel'), teams, {
 });
 
 const select = createSelect($('#tiles'), {
-  onPreview: (member) => {
-    if (select.pickedMember()) return;
-    $('#name').textContent = member.name;
-    $('#name').classList.add('preview');
-  },
+  // The name stays hidden until a pick, so the letter-to-name reveal lands.
+  onPreview: () => {},
   onPick: (member, tile) => {
     players[0].team = currentTeam;
     players[0].member = member;
@@ -99,7 +96,6 @@ const select = createSelect($('#tiles'), {
     setStripe(member);
     const name = $('#name');
     name.textContent = member.name;
-    name.classList.remove('preview');
     runLetterToName({ stage, tile, nameEl: name });
     renderSlots();
   },

@@ -473,10 +473,6 @@ button {
   z-index: 6;
 }
 
-#name.preview {
-  opacity: 0.4;
-}
-
 /* ---------- Player slots and mute ---------- */
 
 #player-slots {
