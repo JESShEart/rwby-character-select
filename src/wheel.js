@@ -124,5 +124,10 @@ export function createWheel(root, teams, { onFocus, onPick }) {
     pick: () => onPick(teams[focus]),
     // Called when the wheel screen is shown.
     show: () => setFocus(focus),
+    // The focused card and the others, for the open/close transition.
+    elements: () => ({
+      focused: cards[focus],
+      others: cards.filter((_, i) => i !== focus),
+    }),
   };
 }

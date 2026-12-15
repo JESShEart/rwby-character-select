@@ -20,7 +20,7 @@ npm run preview  # serve the production build
 | --- | --- | --- |
 | Title | Enter | Click **Press Start** |
 | Team wheel | ↑ ↓ to browse, Enter to choose | Scroll or swipe, click the centered team |
-| Characters | ← → to browse, Enter to lock in, Esc to go back | Hover to preview, click to lock in (on touch: tap to preview, tap again to lock in) |
+| Characters | ← → to browse, Enter to lock in, Esc to go back | Hover to preview, click to lock in (on touch: tap to preview, tap again to lock in), ‹ on the left to go back |
 | Anywhere | M to mute | ♫ button |
 
 ## Project layout
@@ -34,6 +34,7 @@ src/main.js         wires the screens together
 src/stage.js        scales the fixed 1920 x 1080 stage to fit the window
 src/wheel.js        the team wheel
 src/select.js       the character tiles
+src/transition.js   the team card <-> tiles "open the team" animation
 src/particles.js    canvas particle effects (petals, motes)
 src/audio.js        music, voice lines and the mute setting
 src/style.css       all styles, in stage pixels
