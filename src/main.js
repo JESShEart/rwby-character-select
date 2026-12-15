@@ -9,7 +9,7 @@ import { playMusic, playVoice, isMuted, setMuted, onMuteChange } from './audio.j
 import { createParticles } from './particles.js';
 import { createWheel } from './wheel.js';
 import { createSelect } from './select.js';
-import { runTeamTransition } from './transition.js';
+import { runTeamTransition, runLetterToName } from './transition.js';
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -92,16 +92,15 @@ const select = createSelect($('#tiles'), {
     $('#name').textContent = member.name;
     $('#name').classList.add('preview');
   },
-  onPick: (member) => {
+  onPick: (member, tile) => {
     players[0].team = currentTeam;
     players[0].member = member;
     playVoice(member.voice);
     setStripe(member);
     const name = $('#name');
     name.textContent = member.name;
-    name.classList.remove('preview', 'reveal');
-    void name.offsetWidth; // restart the reveal animation
-    name.classList.add('reveal');
+    name.classList.remove('preview');
+    runLetterToName({ stage, tile, nameEl: name });
     renderSlots();
   },
 });

@@ -119,7 +119,8 @@ export function runTeamTransition({ stage, focusedCard, otherCards, tiles, wheel
           { offset: 0.12, transform: at(startX, startY, ratio), color, opacity: 1 },
           { offset: 0.6, transform: at(endX, endY, 1), color: 'white', opacity: 1, textShadow: `0 0 30px ${accent}` },
           { offset: 0.75, transform: at(endX, endY, 1), color: 'white', opacity: 1, textShadow: `0 0 30px ${accent}` },
-          { offset: 1, transform: at(endX, endY, 1), color: 'black', opacity: 0, textShadow: `0 0 0 ${accent}` },
+          // End on the idle tile letter: white, faint, no glow.
+          { offset: 1, transform: at(endX, endY, 1), color: 'white', opacity: 0.16, textShadow: `0 0 0 ${accent}` },
         ],
         timing,
       ),
@@ -169,5 +170,78 @@ export function runTeamTransition({ stage, focusedCard, otherCards, tiles, wheel
     animations.forEach((a) => a.cancel());
     overlay.remove();
     sourceLetters.forEach((span) => (span.style.visibility = ''));
+  });
+}
+
+let pickAnimations = [];
+
+/**
+ * On pick: the tile's letter pops off the card, flies down to the name
+ * banner and the name expands out of it from the center.
+ *
+ * @param {object} p
+ * @param {HTMLElement} p.stage
+ * @param {HTMLElement} p.tile     the picked tile
+ * @param {HTMLElement} p.nameEl   the name banner, already holding the name
+ */
+export function runLetterToName({ stage, tile, nameEl }) {
+  pickAnimations.forEach((a) => a.cancel());
+  pickAnimations = [];
+  stage.querySelectorAll('.pick-layer').forEach((el) => el.remove());
+  if (reducedMotion.matches) return;
+
+  const stageRect = stage.getBoundingClientRect();
+  const scale = stageRect.width / stage.offsetWidth;
+  const letter = tile.querySelector('.tile-letter');
+  const from = textBox(letter, stageRect, scale);
+  const to = textBox(nameEl, stageRect, scale);
+  const accent = getComputedStyle(tile).getPropertyValue('--accent').trim() || 'white';
+
+  const overlay = document.createElement('div');
+  overlay.className = 'transition-layer pick-layer';
+  stage.append(overlay);
+
+  const clone = document.createElement('span');
+  clone.className = 'transition-letter';
+  clone.textContent = letter.textContent;
+  const fromC = center(from);
+  clone.style.left = `${fromC.x}px`;
+  clone.style.top = `${fromC.y}px`;
+  clone.style.fontSize = getComputedStyle(letter).fontSize;
+  clone.style.color = 'white';
+  overlay.append(clone);
+
+  const toC = center(to);
+  const shrink = (to.h / from.h) * 1.1;
+  const at = (dx, dy, s) => `translate(-50%, -50%) translate(${dx}px, ${dy}px) scale(${s})`;
+  const glow = (r) => `0 0 ${r}px ${accent}, 0 0 ${r * 2}px ${accent}`;
+  const timing = { duration: 800, easing: EASE, fill: 'both' };
+
+  pickAnimations.push(
+    clone.animate(
+      [
+        { offset: 0, transform: at(0, 0, 1), opacity: 1, textShadow: glow(14) },
+        { offset: 0.22, transform: at(0, -30, 1.25), opacity: 1, textShadow: glow(30) },
+        { offset: 0.6, transform: at(toC.x - fromC.x, toC.y - fromC.y, shrink), opacity: 1, textShadow: glow(20) },
+        { offset: 0.8, transform: at(toC.x - fromC.x, toC.y - fromC.y, shrink), opacity: 0, textShadow: glow(40) },
+        { offset: 1, transform: at(toC.x - fromC.x, toC.y - fromC.y, shrink), opacity: 0 },
+      ],
+      timing,
+    ),
+    nameEl.animate(
+      [
+        { offset: 0, clipPath: 'inset(0 50% 0 50%)', opacity: 0 },
+        { offset: 0.55, clipPath: 'inset(0 50% 0 50%)', opacity: 1 },
+        { offset: 1, clipPath: 'inset(0 0% 0 0%)', opacity: 1 },
+      ],
+      timing,
+    ),
+  );
+
+  Promise.all(pickAnimations.map((a) => a.finished.catch(() => {}))).then(() => {
+    if (!overlay.isConnected) return;
+    overlay.remove();
+    pickAnimations.forEach((a) => a.cancel());
+    pickAnimations = [];
   });
 }
