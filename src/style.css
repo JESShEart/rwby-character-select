@@ -67,7 +67,30 @@ button {
   position: absolute;
   inset: 0;
   z-index: 2;
+}
+
+.screen.intro {
   animation: screen-in 0.45s ease-out;
+}
+
+.transitioning {
+  pointer-events: none;
+}
+
+.transition-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+}
+
+.transition-letter {
+  position: absolute;
+  font-family: var(--display);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  will-change: transform, opacity;
 }
 
 @keyframes screen-in {
@@ -222,22 +245,34 @@ button {
 
 /* ---------- Character tiles ---------- */
 
+/* Back: an angled chevron on the left, like a console menu. The button is
+   a steady hit area; only the chevron inside it moves. */
 #back-button {
   position: absolute;
-  right: 54px;
-  top: 54px;
+  left: 50px;
+  top: 460px;
+  width: 130px;
+  height: 170px;
+  padding: 0;
+  border: none;
   background: none;
-  border: 3px solid #666;
-  border-radius: 6px;
-  font-size: 30px;
-  padding: 6px 22px;
   cursor: pointer;
+  outline: none;
 }
 
-#back-button:hover,
-#back-button:focus-visible {
-  border-color: white;
-  outline: none;
+#back-button::before {
+  content: "";
+  position: absolute;
+  inset: 10px 17px;
+  background: rgba(255, 255, 255, 0.16);
+  clip-path: polygon(45% 0, 100% 0, 55% 50%, 100% 100%, 45% 100%, 0 50%);
+  transition: background 0.2s, transform 0.2s;
+}
+
+#back-button:hover::before,
+#back-button:focus-visible::before {
+  background: var(--player);
+  transform: translateX(-8px);
 }
 
 #tiles {

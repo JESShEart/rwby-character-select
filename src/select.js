@@ -78,13 +78,15 @@ export function createSelect(root, { onPreview, onPick }) {
 
   return {
     // Shows a team's members as tiles.
-    show(team) {
+    show(team, { focus = true } = {}) {
       members = team.members;
       picked = null;
       tiles = members.map((member, i) => buildTile(member, i, team.acronym[i] ?? member.name[0]));
       root.replaceChildren(...tiles);
-      tiles[0].focus({ preventScroll: true });
+      if (focus) tiles[0].focus({ preventScroll: true });
     },
+    focusFirst: () => tiles[0]?.focus({ preventScroll: true }),
+    tiles: () => tiles,
     move,
     pickedMember: () => (picked === null ? null : members[picked]),
   };

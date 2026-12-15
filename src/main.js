@@ -9,6 +9,7 @@ import { playMusic, playVoice, isMuted, setMuted, onMuteChange } from './audio.j
 import { createParticles } from './particles.js';
 import { createWheel } from './wheel.js';
 import { createSelect } from './select.js';
+import { runTeamTransition } from './transition.js';
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -42,9 +43,12 @@ const screens = {
 let current = 'title';
 let currentTeam = null;
 
-function showScreen(name) {
+function showScreen(name, { intro = true } = {}) {
   current = name;
-  for (const [key, el] of Object.entries(screens)) el.hidden = key !== name;
+  for (const [key, el] of Object.entries(screens)) {
+    el.hidden = key !== name;
+    el.classList.toggle('intro', intro && key === name);
+  }
   stage.dataset.screen = name;
 }
 
@@ -102,21 +106,50 @@ const select = createSelect($('#tiles'), {
   },
 });
 
-function openTeam(team) {
+// Runs the wheel <-> tiles transition with both screens visible.
+async function transition(reverse) {
+  current = 'transition';
+  stage.classList.add('transitioning');
+  for (const el of [screens.wheel, screens.select]) {
+    el.hidden = false;
+    el.classList.remove('intro');
+  }
+  const { focused, others } = wheel.elements();
+  await runTeamTransition({
+    stage,
+    focusedCard: focused,
+    otherCards: others,
+    tiles: select.tiles(),
+    wheelChrome: [...screens.wheel.querySelectorAll('.heading, .hint')],
+    selectChrome: [...screens.select.querySelectorAll('.heading, #back-button, #name')],
+    reverse,
+  });
+  stage.classList.remove('transitioning');
+}
+
+async function openTeam(team) {
+  if (current !== 'wheel') return;
   currentTeam = team;
   $('#select-heading').textContent = team.heading ?? DEFAULT_HEADING;
   $('#name').textContent = '';
   setStripe(null);
   particles.set(effectFor(team));
   if (team.music) playMusic(team.music);
-  showScreen('select');
-  select.show(team);
+  select.show(team, { focus: false });
+  await transition(false);
+  showScreen('select', { intro: false });
+  select.focusFirst();
 }
 
-function openWheel() {
+async function openWheel() {
   playVoice(null);
   setStripe(null);
-  showScreen('wheel');
+  const animate = current === 'select';
+  if (animate) {
+    wheel.show();
+    await transition(true);
+  }
+  showScreen('wheel', { intro: !animate });
   wheel.show();
 }
 
