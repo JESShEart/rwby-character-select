@@ -84,10 +84,10 @@ export const teams = [
     spoken: 'Sun',
     colors: ['#e5b22c', '#c0303a', '#6b8e3a', '#3a7bd5'],
     members: [
-      { id: 'sun', name: 'Sun Wukong', color: '#e5b22c' },
-      { id: 'scarlet', name: 'Scarlet David', color: '#c8323d' },
-      { id: 'sage', name: 'Sage Ayana', color: '#78a040' },
-      { id: 'neptune', name: 'Neptune Vasilias', color: '#3a8ae5' },
+      { id: 'sun', name: 'Sun Wukong', color: '#e5b22c', cutout: 'img/cutouts/sun.webp', frame: { x: 50, y: 2, scale: 1.15 } },
+      { id: 'scarlet', name: 'Scarlet David', color: '#c8323d', cutout: 'img/cutouts/scarlet.webp', frame: { x: 40, y: 2, scale: 1.2 } },
+      { id: 'sage', name: 'Sage Ayana', color: '#78a040', cutout: 'img/cutouts/sage.webp', frame: { x: 50, y: 2, scale: 1.4 } },
+      { id: 'neptune', name: 'Neptune Vasilias', color: '#3a8ae5', cutout: 'img/cutouts/neptune.webp', frame: { x: 45, y: 4, scale: 1.02 } },
     ],
   },
   {
