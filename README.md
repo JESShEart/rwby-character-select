@@ -21,7 +21,7 @@ npm run preview  # serve the production build
 | Title | Enter | Click **Press Start** |
 | Team wheel | ↑ ↓ to browse, Enter to choose | Scroll or swipe, click the centered team |
 | Characters | ← → to browse, Enter to pick, Enter again for Ready, Esc to cancel or go back | Hover to browse, click to pick, click again for Ready (on touch: tap to preview, tap to pick, tap again for Ready), ‹ on the left to go back |
-| Anywhere | M to mute | ♫ button |
+| Anywhere | M to mute, F for full screen | ♫ button, full screen button beside it |
 
 ## Project layout
 

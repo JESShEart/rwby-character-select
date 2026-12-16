@@ -472,9 +472,33 @@ muteButton.addEventListener('click', () => setMuted(!isMuted()));
 onMuteChange(renderMute);
 renderMute(isMuted());
 
+const fullscreenButton = $('#fullscreen-button');
+const root = document.documentElement;
+const canFullscreen = Boolean(root.requestFullscreen || root.webkitRequestFullscreen);
+const fullscreenElement = () => document.fullscreenElement ?? document.webkitFullscreenElement;
+const toggleFullscreen = () => {
+  if (fullscreenElement()) (document.exitFullscreen ?? document.webkitExitFullscreen).call(document);
+  else (root.requestFullscreen ?? root.webkitRequestFullscreen).call(root)?.catch?.(() => {});
+};
+const renderFullscreen = () => {
+  const on = Boolean(fullscreenElement());
+  fullscreenButton.classList.toggle('on', on);
+  fullscreenButton.setAttribute('aria-pressed', String(on));
+  fullscreenButton.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
+  fullscreenButton.title = on ? 'Exit full screen (F)' : 'Full screen (F)';
+};
+fullscreenButton.hidden = !canFullscreen;
+fullscreenButton.addEventListener('click', toggleFullscreen);
+document.addEventListener('fullscreenchange', renderFullscreen);
+document.addEventListener('webkitfullscreenchange', renderFullscreen);
+
 document.addEventListener('keydown', (event) => {
   if (event.key === 'm' || event.key === 'M') {
     setMuted(!isMuted());
+    return;
+  }
+  if ((event.key === 'f' || event.key === 'F') && canFullscreen) {
+    toggleFullscreen();
     return;
   }
   if (stage.classList.contains('between-turns')) {
