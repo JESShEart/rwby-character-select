@@ -419,12 +419,30 @@ async function openWheel() {
   wheel.show();
 }
 
+// The Start press: a light glints across the button like a blade and a
+// slash streaks across the screen.
+function bladeSlash(button) {
+  button.classList.add('slashed');
+  const slash = document.createElement('div');
+  slash.className = 'blade-slash';
+  slash.style.top = `${button.offsetTop + button.offsetHeight / 2 - 3}px`;
+  const flash = document.createElement('div');
+  flash.className = 'blade-flash';
+  stage.append(flash, slash);
+  setTimeout(() => {
+    slash.remove();
+    flash.remove();
+  }, 900);
+  return new Promise((resolve) => setTimeout(resolve, 280));
+}
+
 async function start() {
   if (current !== 'title') return;
   // Browsers only allow audio after the visitor interacts with the page.
   playMusic(INTRO);
   sfx.start();
   current = 'transition';
+  await bladeSlash($('#start-button'));
   stage.classList.add('transitioning');
   screens.wheel.hidden = false;
   screens.wheel.classList.remove('intro');
