@@ -44,8 +44,8 @@ src/style.css       all styles, in stage pixels
 
 1. Add the team to `src/teams.js` with its acronym, spoken name, colors and
    four members. A member without a `cutout` shows as a "?" tile in its color.
-2. When art is ready, add a **cutout** under `public/img/cutouts/<id>.png` and
-   set the member's `cutout` to it. A cutout is a transparent PNG of the
+2. When art is ready, add a **cutout** under `public/img/cutouts/<id>.webp` (or `.png`) and
+   set the member's `cutout` to it. A cutout is a transparent image of the
    character alone: no background and no letter. About 253 × 660 (or double
    that for sharper screens), with the head near the top.
    - The tile background is drawn in CSS from the member's `color`.
@@ -86,7 +86,9 @@ by the rights holders, and nothing in it is offered for sale.
   the author's.
 - **The character portraits and silhouettes** are official RWBY art and screen
   captures collected from the show, its releases and around the internet. They
-  are not the author's work, and the author makes no claim to them.
+  are not the author's work, and the author makes no claim to them. The Team
+  RWBY portraits were cleaned up with an AI image editor (backgrounds swapped
+  for green and the art tidied), then cut out from the green.
 - **Voice clips** are from the show and belong to their respective owners.
 - **AI-generated images**, if any are added for characters without official
   art, will be labeled as AI-generated in `src/teams.js` and on their tile.
