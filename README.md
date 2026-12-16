@@ -1,6 +1,18 @@
 # RWBY Character Select
 
-A fan-made, Grimm Eclipse-style character select screen for RWBY teams.
+An original, fan-made character select screen for RWBY, reimagined for
+*RWBY: Grimm Eclipse*.
+
+The game's own character select was pretty bland, and I saw a lot more
+potential in it. Back in 2016 I designed my own take on it and shared a
+[video demo](https://www.youtube.com/watch?v=5TYStxgqvhc) on the game's
+[Steam community page](https://steamcommunity.com/app/418340/videos/?searchText=character+select&browsefilter=trend&filterLanguage=default).
+People asked for more teams (JNPR, CFVY and others) and for 1P to 4P
+indicators so a group could coordinate a full team. This version is my
+follow-up to those comments, rebuilt from the original as a live site, and
+the first time it has been posted to play:
+[jessheart.github.io/rwby-character-select](https://jessheart.github.io/rwby-character-select/).
+
 Press start, spin the team wheel, and have up to four players each pick a
 character from any team and ready up. Once all four are ready, the dream team
 gets its own screen, and its letters rearrange into a color name the way the
@@ -85,15 +97,15 @@ Every push to `main` builds the site and publishes it to GitHub Pages through
 ## Disclaimer and credits
 
 This is a non-commercial fan project, made out of love for RWBY and for what
-*RWBY: Grimm Eclipse* could have been. It is not affiliated with or endorsed
+*RWBY: Grimm Eclipse* could have been, and as a portfolio piece. It is not affiliated with or endorsed
 by the rights holders, and nothing in it is offered for sale.
 
 - **RWBY**, its characters, names and artwork are the property of
   Rooster Teeth Productions and the franchise's current rights holder,
   VIZ Media.
-- **The logo, title treatment and overall UI style** are taken from or
-  inspired by *RWBY: Grimm Eclipse* (Rooster Teeth Games). They are not
-  the author's.
+- **The logo and title art** are from *RWBY: Grimm Eclipse* (Rooster Teeth
+  Games) and are not the author's. The character select design itself is the
+  author's own reimagining of the game's screen.
 - **The character portraits and silhouettes** are, as far as the author can
   tell, either screen captures from the show or official RWBY art. Some were
   found through image searches and fan wikis, where the original source isn't
