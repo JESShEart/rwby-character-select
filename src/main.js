@@ -279,7 +279,8 @@ function showDreamTeam() {
       return card;
     }),
   );
-  particles.settle();
+  // The dream team gets the full treatment: every member's color, at full strength.
+  particles.set({ kind: 'motes', colors: picks.map((p) => p.member.color) }, { fadeIn: 600 });
   sfx.fanfare();
   showScreen('team');
   revealColor(picks);
