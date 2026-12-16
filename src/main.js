@@ -16,6 +16,9 @@ import { runTeamTransition, runLetterToName, runTitleToWheel } from './transitio
 const $ = (selector) => document.querySelector(selector);
 
 const INTRO = 'audio/intro.m4a';
+// Player-slot portrait size and the width every cutout is exported at.
+const PORTRAIT = 64;
+const CUTOUT_WIDTH = 540;
 const TITLE_EFFECT = effectFor(teams[0]);
 // Inside a team the particles are a gentle backdrop: few, slow, fading in.
 const TEAM_PARTICLES = { count: 22, speed: 0.45, fadeIn: 900 };
@@ -123,6 +126,12 @@ function renderSlots({ justLocked = -1 } = {}) {
         const img = new Image();
         img.src = player.member.cutout;
         img.alt = '';
+        // Center on the face, sized so it fills about half the portrait.
+        const [fx, fy, fw] = player.member.face ?? [270, 130, 130];
+        const scale = (PORTRAIT * 0.5) / fw;
+        img.style.width = `${CUTOUT_WIDTH * scale}px`;
+        img.style.left = `${PORTRAIT / 2 - fx * scale}px`;
+        img.style.top = `${PORTRAIT / 2 - fy * scale}px`;
         portrait.append(img);
       } else {
         portrait.textContent = player.member ? '?' : '';
