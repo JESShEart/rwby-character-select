@@ -3,6 +3,7 @@
 // Kinds
 //   petals  rose petals drifting down and across, tumbling as they fall
 //   motes   soft glowing specks rising slowly (the default for a team)
+//   sparks  a one-off burst from a point that falls and fades
 //
 // Add a new kind by adding a { spawn, update, draw } entry to KINDS.
 
@@ -27,11 +28,11 @@ const KINDS = {
       p.color = pick(colors);
       p.alpha = rand(0.6, 0.95);
     },
-    update(p, t) {
-      p.x += p.vx + Math.sin(t / 900 + p.flip) * 0.6;
-      p.y += p.vy;
-      p.angle += p.spin;
-      p.flip += p.flipSpeed;
+    update(p, t, speed) {
+      p.x += (p.vx + Math.sin(t / 900 + p.flip) * 0.6) * speed;
+      p.y += p.vy * speed;
+      p.angle += p.spin * speed;
+      p.flip += p.flipSpeed * speed;
       return p.y < H + 40 && p.x < W + 60;
     },
     draw(ctx, p) {
@@ -53,6 +54,8 @@ const KINDS = {
   },
 
   motes: {
+    // Rising motes would take ages to leave, so they fade out instead.
+    fadeOnSettle: true,
     spawn(p, colors, anywhere) {
       p.x = rand(0, W);
       p.y = anywhere ? rand(0, H) : rand(H + 10, H + 80);
@@ -63,9 +66,9 @@ const KINDS = {
       p.color = pick(colors);
       p.alpha = rand(0.35, 0.85);
     },
-    update(p, t) {
-      p.x += p.vx + Math.sin(t / 1200 + p.phase) * 0.3;
-      p.y += p.vy;
+    update(p, t, speed) {
+      p.x += (p.vx + Math.sin(t / 1200 + p.phase) * 0.3) * speed;
+      p.y += p.vy * speed;
       return p.y > -20;
     },
     draw(ctx, p, t) {
@@ -79,6 +82,39 @@ const KINDS = {
       ctx.shadowBlur = 0;
     },
   },
+
+  sparks: {
+    spawn(p, colors, anywhere, origin) {
+      const angle = rand(0, Math.PI * 2);
+      const v = rand(3, 13);
+      p.x = origin.x;
+      p.y = origin.y;
+      p.vx = Math.cos(angle) * v * 1.6;
+      p.vy = Math.sin(angle) * v - 3;
+      p.size = rand(2, 6);
+      p.color = pick(colors);
+      p.life = 1;
+      p.decay = rand(0.006, 0.014);
+    },
+    update(p, t, speed) {
+      p.vx *= 0.97;
+      p.vy = p.vy * 0.97 + 0.12;
+      p.x += p.vx * speed;
+      p.y += p.vy * speed;
+      p.life -= p.decay * speed;
+      return p.life > 0;
+    },
+    draw(ctx, p) {
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.shadowColor = p.color;
+      ctx.shadowBlur = p.size * 4;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * (0.5 + p.life * 0.5), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    },
+  },
 };
 
 export function createParticles(canvas) {
@@ -88,49 +124,94 @@ export function createParticles(canvas) {
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let effect = null;
+  let options = {};
   let particles = [];
+  let spawning = false;
+  let fadeFrom = 0;
+  let settledAt = 0;
   let frame = null;
 
   function loop(t) {
     ctx.clearRect(0, 0, W, H);
     const kind = KINDS[effect.kind] ?? KINDS.motes;
+    // New effects fade in rather than popping onto the screen.
+    if (!fadeFrom) fadeFrom = t;
+    let fade = Math.min(1, (t - fadeFrom) / (options.fadeIn ?? 1));
+    let speed = options.speed ?? 1;
+    if (!spawning && effect.kind !== 'sparks') {
+      // Settling: falling things pick up a little speed on their way out,
+      // floating things fade away.
+      if (!settledAt) settledAt = t;
+      const k = Math.min(1, (t - settledAt) / 1200);
+      if (kind.fadeOnSettle) {
+        fade *= 1 - k;
+        if (k >= 1) particles = [];
+      } else {
+        speed *= 1 + k * 2;
+      }
+    }
+    particles = particles.filter((p) => {
+      if (kind.update(p, t, speed)) return true;
+      if (!spawning) return false;
+      kind.spawn(p, effect.colors, false, options.origin);
+      return true;
+    });
     for (const p of particles) {
-      if (!kind.update(p, t)) kind.spawn(p, effect.colors, false);
       kind.draw(ctx, p, t);
     }
     ctx.globalAlpha = 1;
-    frame = requestAnimationFrame(loop);
+    canvas.style.opacity = String(fade);
+    if (particles.length) frame = requestAnimationFrame(loop);
+    else stop();
   }
 
   function stop() {
     if (frame) cancelAnimationFrame(frame);
     frame = null;
+    particles = [];
     ctx.clearRect(0, 0, W, H);
   }
 
-  function start() {
+  function start(anywhere) {
     stop();
     if (!effect || reducedMotion.matches) return;
     const kind = KINDS[effect.kind] ?? KINDS.motes;
-    particles = Array.from({ length: COUNT }, () => {
+    particles = Array.from({ length: options.count ?? COUNT }, () => {
       const p = {};
-      kind.spawn(p, effect.colors, true);
+      kind.spawn(p, effect.colors, anywhere, options.origin);
       return p;
     });
+    fadeFrom = 0;
     frame = requestAnimationFrame(loop);
   }
 
-  reducedMotion.addEventListener('change', start);
+  reducedMotion.addEventListener('change', () => start(true));
 
   return {
-    // Switch effects; passing the same effect again keeps it running smoothly.
-    set(next) {
-      if (effect && next && effect.kind === next.kind && effect.colors === next.colors) return;
+    // Run an effect continuously. Options: count, speed (1 is normal) and
+    // fadeIn (ms). Passing the same effect again keeps it running smoothly.
+    set(next, opts = {}) {
+      if (spawning && effect && next && effect.kind === next.kind && effect.colors === next.colors) return;
       effect = next;
-      start();
+      options = opts;
+      spawning = true;
+      start(true);
+    },
+    // Stop spawning; whatever is on screen finishes its fall and is gone.
+    settle() {
+      if (spawning) settledAt = 0;
+      spawning = false;
+    },
+    // A one-off burst from a point on the stage.
+    burst(colors, origin, count = 90) {
+      effect = { kind: 'sparks', colors };
+      options = { count, origin };
+      spawning = false;
+      start(false);
     },
     stop() {
       effect = null;
+      spawning = false;
       stop();
     },
   };

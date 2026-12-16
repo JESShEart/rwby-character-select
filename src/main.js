@@ -17,6 +17,8 @@ const $ = (selector) => document.querySelector(selector);
 
 const INTRO = 'audio/intro.m4a';
 const TITLE_EFFECT = effectFor(teams[0]);
+// Inside a team the particles are a gentle backdrop: few, slow, fading in.
+const TEAM_PARTICLES = { count: 22, speed: 0.45, fadeIn: 900 };
 
 // Up to four players pick in turn. A pick is pending until the player locks
 // it in; then the next open slot takes the cursor. Clicking a slot hands the
@@ -211,7 +213,7 @@ async function snapToTeam(team, member) {
     await openTeam(team);
   } else if (currentTeam !== team || current !== 'select') {
     currentTeam = team;
-    particles.set(effectFor(team));
+    particles.set(effectFor(team), TEAM_PARTICLES);
     if (team.music) playMusic(team.music);
     select.show(team, { focus: false });
     showScreen('select');
@@ -268,7 +270,7 @@ function showDreamTeam() {
       return card;
     }),
   );
-  particles.set({ kind: 'motes', colors: picks.map((p) => p.member.color) });
+  particles.settle();
   sfx.fanfare();
   showScreen('team');
   revealColor(picks);
@@ -296,9 +298,20 @@ function revealColor(picks) {
       if (current !== 'team') return;
       line.classList.add('shown');
       if (result.name) setStripe({ color: result.hex });
+      burstFrom(line, result.name ? [result.hex, '#ffffff'] : picks.map((p) => p.member.color));
       sfx.reveal();
     }, moved ? 650 : 0);
   }, 1700);
+}
+
+function burstFrom(el, colors) {
+  const box = el.getBoundingClientRect();
+  const frame = stage.getBoundingClientRect();
+  const scale = stageScale();
+  particles.burst(colors, {
+    x: (box.left + box.width / 2 - frame.left) / scale,
+    y: (box.top + box.height / 2 - frame.top) / scale,
+  });
 }
 
 // Put a container's children in `order` and glide each from where it was.
@@ -330,6 +343,7 @@ function startOver() {
   if (busy) return;
   clearTimeout(colorTimer);
   setStripe(null);
+  particles.settle();
   players.forEach((p) => Object.assign(p, { team: null, member: null, letter: null, locked: false }));
   sfx.back();
   setActive(0);
@@ -406,7 +420,6 @@ const wheel = createWheel($('#wheel'), teams, {
   onFocus: (team) => {
     if (lastTeam && team !== lastTeam) sfx.scroll();
     lastTeam = team;
-    particles.set(effectFor(team));
   },
   onPick: (team) => openTeam(team),
 });
@@ -450,7 +463,7 @@ async function transition(reverse) {
 async function openTeam(team) {
   if (current !== 'wheel' || busy) return;
   currentTeam = team;
-  particles.set(effectFor(team));
+  particles.set(effectFor(team), TEAM_PARTICLES);
   if (team.music) playMusic(team.music);
   select.show(team, { focus: false });
   syncSelect();
@@ -463,6 +476,7 @@ async function openTeam(team) {
 
 async function openWheel() {
   if (busy) return;
+  particles.settle();
   playVoice(null);
   setStripe(null);
   const animate = current === 'select';
@@ -498,6 +512,7 @@ async function start() {
   playMusic(INTRO);
   sfx.start();
   current = 'transition';
+  particles.settle();
   await bladeSlash($('#start-button'));
   stage.classList.add('transitioning');
   screens.wheel.hidden = false;
