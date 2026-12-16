@@ -282,9 +282,8 @@ function revealColor(picks) {
   line.classList.remove('shown');
   clearTimeout(colorTimer);
   const result = colorFor(picks.map((p) => p.letter));
-  line.querySelector('.dream-color-name').textContent = result.name ? `Team ${result.name}` : 'Beyond color';
+  line.querySelector('.dream-color-name').textContent = result.name ? `"${result.name}"` : 'Beyond color';
   line.querySelector('.dream-color-note').textContent = result.partial ? 'close enough' : '';
-  line.querySelector('.dream-swatch').hidden = !result.name;
   line.style.setProperty('--swatch', result.hex ?? 'transparent');
   colorTimer = setTimeout(() => {
     if (current !== 'team') return;
@@ -296,6 +295,7 @@ function revealColor(picks) {
     colorTimer = setTimeout(() => {
       if (current !== 'team') return;
       line.classList.add('shown');
+      if (result.name) setStripe({ color: result.hex });
       sfx.reveal();
     }, moved ? 650 : 0);
   }, 1700);
@@ -329,6 +329,7 @@ function stageScale() {
 function startOver() {
   if (busy) return;
   clearTimeout(colorTimer);
+  setStripe(null);
   players.forEach((p) => Object.assign(p, { team: null, member: null, letter: null, locked: false }));
   sfx.back();
   setActive(0);
