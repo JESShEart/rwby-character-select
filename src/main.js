@@ -317,18 +317,21 @@ function lockIn() {
   select.setPicked(null);
   select.setOwners(ownerOf);
   tile?.classList.add('locking');
-  stage.classList.add('between-turns'); // no cursor while the pick lands
+  // No cursor, hover or keys from here until the wheel is back for the next
+  // player.
+  stage.classList.add('between-turns');
+  document.activeElement?.blur();
   renderSlots({ justLocked: active });
   // A beat on the locked pick, then the next player starts at the teams, or
   // everyone is in and the team is revealed.
-  setTimeout(() => {
+  setTimeout(async () => {
     busy = false;
     tile?.classList.remove('locking');
-    stage.classList.remove('between-turns');
     const next = nextOpen(active);
     setActive(next);
     if (next === -1) showDreamTeam();
-    else openWheel();
+    else await openWheel();
+    stage.classList.remove('between-turns');
   }, 900);
 }
 
@@ -436,6 +439,10 @@ renderMute(isMuted());
 document.addEventListener('keydown', (event) => {
   if (event.key === 'm' || event.key === 'M') {
     setMuted(!isMuted());
+    return;
+  }
+  if (stage.classList.contains('between-turns')) {
+    event.preventDefault();
     return;
   }
   if (current === 'wheel') {
