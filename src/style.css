@@ -155,6 +155,87 @@ button {
   outline: none;
 }
 
+/* A blade-like glint runs across the button: now and then on hover, and
+   once, fast, when it is pressed. */
+#start-button {
+  position: relative;
+  overflow: hidden;
+}
+
+#start-button::after {
+  content: "";
+  position: absolute;
+  inset: -20% -10%;
+  background: linear-gradient(105deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.25) 46%,
+    rgba(255, 255, 255, 0.95) 50%,
+    rgba(255, 255, 255, 0.25) 54%,
+    transparent 62%);
+  transform: translateX(-130%);
+  pointer-events: none;
+}
+
+#start-button:hover::after,
+#start-button:focus-visible::after {
+  animation: glint 1.8s ease-in-out infinite;
+}
+
+#start-button.slashed {
+  animation: none;
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 0 90px white, inset 0 0 30px rgba(255, 255, 255, 0.6);
+}
+
+#start-button.slashed::after {
+  animation: glint-once 0.32s cubic-bezier(0.5, 0, 0.2, 1) both;
+}
+
+@keyframes glint {
+  0% { transform: translateX(-130%); }
+  45%, 100% { transform: translateX(130%); }
+}
+
+@keyframes glint-once {
+  from { transform: translateX(-130%); }
+  to { transform: translateX(130%); }
+}
+
+/* The slash across the screen, and a quick white flash. */
+.blade-slash {
+  position: absolute;
+  left: -5%;
+  width: 110%;
+  height: 7px;
+  z-index: 8;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6) 20%, white 55%, #fff 60%, transparent);
+  box-shadow: 0 0 18px white, 0 0 40px rgba(180, 220, 255, 0.9);
+  transform-origin: 0 50%;
+  animation: slash 0.55s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+@keyframes slash {
+  0% { transform: rotate(-9deg) scaleX(0) scaleY(1.4); opacity: 1; }
+  30% { transform: rotate(-9deg) scaleX(1) scaleY(1); opacity: 1; }
+  100% { transform: rotate(-9deg) scaleX(1) scaleY(0.1); opacity: 0; }
+}
+
+.blade-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  background: white;
+  animation: blade-flash 0.4s ease-out both;
+}
+
+@keyframes blade-flash {
+  0% { opacity: 0; }
+  15% { opacity: 0.28; }
+  100% { opacity: 0; }
+}
+
 .disclaimer {
   position: absolute;
   bottom: 28px;

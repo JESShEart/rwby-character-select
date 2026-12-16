@@ -68,10 +68,15 @@ function play(fn) {
 
 export const sfx = {
   // Title screen button.
+  // A blade drawn and ringing: a fast swish, a bright scrape, then
+  // inharmonic metal partials that ring out ("shink").
   start: play(() => {
-    tone({ type: 'triangle', from: 440, at: 0, decay: 0.2, peak: 0.25 });
-    tone({ type: 'triangle', from: 660, at: 0.07, decay: 0.3, peak: 0.22 });
-    noise({ filter: 'highpass', from: 4000, decay: 0.25, peak: 0.08 });
+    noise({ from: 1200, to: 7000, q: 1.4, attack: 0.05, decay: 0.12, peak: 0.22 });
+    noise({ filter: 'highpass', from: 5000, to: 9000, at: 0.05, attack: 0.004, decay: 0.3, peak: 0.14 });
+    [2350, 3290, 4610, 6020, 7480].forEach((f, i) =>
+      tone({ type: 'sine', from: f * 0.96, to: f, at: 0.055, attack: 0.002, decay: 1.1 - i * 0.12, peak: 0.07 - i * 0.008 }),
+    );
+    tone({ type: 'triangle', from: 1175, to: 1245, at: 0.055, attack: 0.002, decay: 0.7, peak: 0.06 });
   }),
 
   // Team wheel turns one notch.
