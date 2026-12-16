@@ -10,7 +10,6 @@
 //   acronym   the four letters shown on the wheel
 //   spoken    how the name is said ("Juniper")
 //   colors    team palette, used for the wheel card and the default particles
-//   heading   optional heading for the character screen
 //   music     optional track to play when the team is picked
 //   effect    optional particle effect ({ kind, colors }); defaults to
 //             motes in the team colors
@@ -35,7 +34,6 @@ export const teams = [
     acronym: 'RWBY',
     spoken: 'Ruby',
     colors: ['#d11a2a', '#f2f2f2', '#2b2b2b', '#f5c518'],
-    heading: 'Select Your Huntress',
     effect: { kind: 'petals', colors: ['#d11a2a', '#ff6b7a', '#9e0f1c', '#ffd1d6'] },
     members: [
       { id: 'ruby', name: 'Ruby Rose', color: '#ff2a2a', cutout: 'img/cutouts/ruby.webp', voice: 'audio/ruby.m4a' },
@@ -100,13 +98,12 @@ export const teams = [
     members: [
       { id: 'flynt', name: 'Flynt Coal', color: '#8c8ca0', cutout: 'img/cutouts/flynt.webp', frame: { x: 40, y: 1, scale: 1.2 } },
       { id: 'neon', name: 'Neon Katt', color: '#ff4fb3', cutout: 'img/cutouts/neon.webp', frame: { x: 58, y: 4 } },
-      { id: 'fnki-k', name: 'Atlas student', color: '#3ad6e8' },
-      { id: 'fnki-i', name: 'Atlas student', color: '#f5e14a' },
+      { id: 'kobalt', name: 'Kobalt', color: '#3ad6e8', cutout: 'img/cutouts/kobalt.webp', frame: { x: 62, y: 1, scale: 1.7 } },
+      { id: 'ivori', name: 'Ivori', color: '#f5e14a', cutout: 'img/cutouts/ivori.webp', frame: { x: 50, y: 2 } },
     ],
   },
 ];
 
-export const DEFAULT_HEADING = 'Select Your Hunter';
 
 export const hasCutout = (member) => Boolean(member.cutout);
 
