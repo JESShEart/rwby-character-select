@@ -90,12 +90,12 @@ function setStripe(member) {
 }
 
 function slotStatus(player, index) {
-  if (player.locked) return `${player.team.acronym} · Locked in`;
+  if (player.locked) return `${player.team.acronym} · Ready`;
   if (index === active) {
     if (!player.member) return 'Choosing…';
-    return player.team === currentTeam ? 'Lock in?' : `${player.team.acronym} · Not locked in`;
+    return player.team === currentTeam ? 'Ready?' : `${player.team.acronym} · Ready?`;
   }
-  if (player.member) return 'Not locked in';
+  if (player.member) return 'Ready?';
   return 'Open';
 }
 
@@ -153,12 +153,12 @@ function renderPrompt() {
   prompt.replaceChildren();
   prompt.style.setProperty('--slot-player', player?.color ?? '#888');
   if (!player) {
-    prompt.textContent = 'Everyone is locked in. Click a slot to swap.';
+    prompt.textContent = 'Everyone is ready. Click a slot to swap.';
   } else if (player.member && player.team === currentTeam && !busy) {
     const button = document.createElement('button');
     button.type = 'button';
     button.id = 'lock-button';
-    button.textContent = `Lock in ${player.label}`;
+    button.textContent = `${player.label} Ready`;
     button.addEventListener('click', lockIn);
     const hint = document.createElement('span');
     hint.textContent = 'Enter or click again · Esc to cancel';
@@ -191,9 +191,14 @@ function syncSelect() {
 function takeSlot(index) {
   if (busy || current === 'transition' || current === 'title') return;
   if (index === active && current !== 'team') return;
+  // Leaving a pick pending is confusing, so switching players readies it.
+  const leaving = activePlayer();
+  const autoReady = leaving && leaving.member && !leaving.locked && !ownerOf(leaving.member);
+  if (autoReady) leaving.locked = true;
   const player = players[index];
   player.locked = false;
-  sfx.cursor();
+  if (autoReady) sfx.lock();
+  else sfx.cursor();
   setActive(index);
   if (player.team) snapToTeam(player.team, player.member);
   else if (current !== 'wheel') openWheel();
