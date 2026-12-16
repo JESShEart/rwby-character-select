@@ -1,9 +1,10 @@
-// The character tiles for one team. Hover, focus or a first tap previews a
-// character; a click, Enter or a second tap locks the pick.
+// The character tiles for one team. Hover, focus or a first tap moves the
+// cursor; a click, Enter or a second tap activates a tile, and main.js decides
+// whether that picks, locks in or is refused (taken by another player).
 
 import { hasCutout } from './teams.js';
 
-export function createSelect(root, { onPreview, onPick }) {
+export function createSelect(root, { onPreview, onActivate }) {
   let tiles = [];
   let members = [];
   let picked = null;
@@ -68,17 +69,42 @@ export function createSelect(root, { onPreview, onPick }) {
         tile.focus();
         return;
       }
-      lock(index);
+      onActivate(members[index], tile);
     });
     return tile;
   }
 
-  function lock(index) {
-    picked = index;
-    tiles.forEach((tile) => tile.classList.remove('picked'));
-    void tiles[index].offsetWidth; // restart the reveal flash on a re-pick
-    tiles[index].classList.add('picked');
-    onPick(members[index], tiles[index]);
+  // Marks the active player's pending pick (null clears it).
+  function setPicked(member, { flash = true } = {}) {
+    const index = members.indexOf(member);
+    picked = index === -1 ? null : index;
+    tiles.forEach((tile, i) => i !== picked && tile.classList.remove('picked'));
+    if (picked === null) return null;
+    if (flash) {
+      tiles[picked].classList.remove('picked');
+      void tiles[picked].offsetWidth; // restart the reveal flash on a re-pick
+    }
+    tiles[picked].classList.add('picked');
+    return tiles[picked];
+  }
+
+  // Shows which tiles are locked in, and by whom: owner(member) returns a
+  // player or null.
+  function setOwners(owner) {
+    tiles.forEach((tile, i) => {
+      const player = owner(members[i]);
+      tile.classList.toggle('taken', Boolean(player));
+      tile.querySelector('.tile-owner')?.remove();
+      if (!player) {
+        tile.style.removeProperty('--owner');
+        return;
+      }
+      tile.style.setProperty('--owner', player.color);
+      const tag = document.createElement('span');
+      tag.className = 'tile-owner';
+      tag.textContent = player.label;
+      tile.append(tag);
+    });
   }
 
   function move(delta) {
@@ -100,6 +126,8 @@ export function createSelect(root, { onPreview, onPick }) {
     focusFirst: () => tiles[0]?.focus({ preventScroll: true }),
     tiles: () => tiles,
     move,
-    pickedMember: () => (picked === null ? null : members[picked]),
+    setPicked,
+    setOwners,
+    tileFor: (member) => tiles[members.indexOf(member)] ?? null,
   };
 }

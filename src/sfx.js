@@ -113,4 +113,20 @@ export const sfx = {
     );
     noise({ filter: 'highpass', from: 6000, at: 0.82, attack: 0.08, decay: 0.4, peak: 0.06 });
   }),
+
+  // A pick is locked in: a heavy, bright stab.
+  lock: play(() => {
+    noise({ filter: 'lowpass', from: 3000, to: 150, attack: 0.002, decay: 0.5, peak: 0.45 });
+    tone({ type: 'sawtooth', from: 98, to: 49, attack: 0.002, decay: 0.45, peak: 0.2 });
+    [523, 659, 784, 1047].forEach((f) =>
+      tone({ type: 'triangle', from: f, attack: 0.004, decay: 0.7, peak: 0.08 }),
+    );
+    tone({ type: 'sine', from: 2093, at: 0.08, attack: 0.01, decay: 0.6, peak: 0.06 });
+  }),
+
+  // Refused: that character is taken.
+  deny: play(() => {
+    tone({ type: 'square', from: 140, decay: 0.08, peak: 0.08 });
+    tone({ type: 'square', from: 110, at: 0.09, decay: 0.12, peak: 0.08 });
+  }),
 };
