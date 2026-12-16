@@ -98,16 +98,18 @@ by the rights holders, and nothing in it is offered for sale.
   tell, either screen captures from the show or official RWBY art. Some were
   found through image searches and fan wikis, where the original source isn't
   always clear. None of it is the author's work, and the author makes no
-  claim to it. Several images were run through an AI image editor to swap the
-  background for green (and, for some, to tidy or sharpen the art) before
-  being cut out.
+  claim to it. None of the character art is AI-generated, but AI image tools
+  were used to help manipulate several images (swapping the background for
+  green and, for some, tidying or sharpening the art) before they were cut
+  out.
 - **The intro music** is from the RWBY Volume 1 opening, "This Will Be the
   Day" by Jeff Williams, featuring Casey Lee Williams, and belongs to its
   respective owners.
 - **Voice clips** were clipped from the game *RWBY: Grimm Eclipse* and belong
   to their respective owners.
-- **AI-generated images**, if any are added for characters without official
-  art, will be labeled as AI-generated in `src/teams.js` and on their tile.
+- **AI-generated images**: there are none. If any are ever added for
+  characters without official art, they will be labeled as AI-generated in
+  `src/teams.js` and on their tile.
 
 If you hold rights to any of this material and would like it credited
 differently or removed, please open an issue.
