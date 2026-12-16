@@ -1073,6 +1073,49 @@ button {
   cursor: pointer;
 }
 
+#fullscreen-button {
+  position: absolute;
+  right: 110px;
+  bottom: 30px;
+  z-index: 6;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.6);
+  border: 3px solid #666;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+#fullscreen-button[hidden] {
+  display: none;
+}
+
+#fullscreen-button svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: square;
+}
+
+#fullscreen-button .fs-exit,
+#fullscreen-button.on .fs-enter {
+  display: none;
+}
+
+#fullscreen-button.on .fs-exit {
+  display: inline;
+}
+
+#fullscreen-button:hover,
+#fullscreen-button:focus-visible {
+  border-color: white;
+  outline: none;
+}
+
 #mute-button.muted {
   opacity: 0.45;
   text-decoration: line-through;
