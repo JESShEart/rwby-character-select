@@ -63,7 +63,7 @@ export const teams = [
     colors: ['#f4f4f4', '#e0a030', '#a0182a', '#7d8590'],
     members: [
       { id: 'summer', name: 'Summer Rose', color: '#f4f4f4', cutout: 'img/cutouts/summer.webp', face: [250, 125, 95], frame: { x: 45, y: 2, scale: 1.25 } },
-      { id: 'taiyang', name: 'Taiyang Xiao Long', color: '#e0a030', cutout: 'img/cutouts/taiyang.webp', face: [260, 140, 105], frame: { x: 40, y: 1, scale: 1.7 } },
+      { id: 'taiyang', name: 'Taiyang Xiao Long', color: '#e0a030', cutout: 'img/cutouts/taiyang.webp', face: [240, 140, 105], frame: { x: 40, y: 1, scale: 1.7 } },
       { id: 'raven', name: 'Raven Branwen', color: '#c0182f', cutout: 'img/cutouts/raven.webp', face: [150, 112, 100], frame: { x: 40, y: 1, scale: 1.8 } },
       { id: 'qrow', name: 'Qrow Branwen', color: '#9aa3ad', cutout: 'img/cutouts/qrow.webp', face: [245, 115, 90], frame: { x: 48, y: 1, scale: 1.5 } },
     ],
@@ -75,9 +75,9 @@ export const teams = [
     colors: ['#7a5340', '#b7482c', '#c9a46a', '#56794f'],
     members: [
       { id: 'coco', name: 'Coco Adel', color: '#9a6a50', cutout: 'img/cutouts/coco.webp', face: [235, 165, 100], frame: { x: 42, y: 2, scale: 1.22 } },
-      { id: 'fox', name: 'Fox Alistair', color: '#c4522f', cutout: 'img/cutouts/fox.webp', face: [266, 98, 72], frame: { y: 2, scale: 1.32 } },
+      { id: 'fox', name: 'Fox Alistair', color: '#c4522f', cutout: 'img/cutouts/fox.webp', face: [266, 102, 90], frame: { y: 2, scale: 1.32 } },
       { id: 'velvet', name: 'Velvet Scarlatina', color: '#c9a46a', cutout: 'img/cutouts/velvet.webp', face: [265, 265, 110] },
-      { id: 'yatsuhashi', name: 'Yatsuhashi Daichi', color: '#5f8a57', cutout: 'img/cutouts/yatsuhashi.webp', face: [215, 95, 85], frame: { x: 55, y: 2, scale: 1.2 } },
+      { id: 'yatsuhashi', name: 'Yatsuhashi Daichi', color: '#5f8a57', cutout: 'img/cutouts/yatsuhashi.webp', face: [230, 95, 85], frame: { x: 55, y: 2, scale: 1.2 } },
     ],
   },
   {
@@ -87,7 +87,7 @@ export const teams = [
     colors: ['#e5b22c', '#c0303a', '#6b8e3a', '#3a7bd5'],
     members: [
       { id: 'sun', name: 'Sun Wukong', color: '#e5b22c', cutout: 'img/cutouts/sun.webp', face: [240, 175, 120], frame: { x: 50, y: 2, scale: 1.15 } },
-      { id: 'scarlet', name: 'Scarlet David', color: '#c8323d', cutout: 'img/cutouts/scarlet.webp', face: [165, 125, 85], frame: { x: 40, y: 2, scale: 1.2 } },
+      { id: 'scarlet', name: 'Scarlet David', color: '#c8323d', cutout: 'img/cutouts/scarlet.webp', face: [180, 125, 85], frame: { x: 40, y: 2, scale: 1.2 } },
       { id: 'sage', name: 'Sage Ayana', color: '#78a040', cutout: 'img/cutouts/sage.webp', face: [255, 120, 90], frame: { x: 50, y: 2, scale: 1.4 } },
       { id: 'neptune', name: 'Neptune Vasilias', color: '#3a8ae5', cutout: 'img/cutouts/neptune.webp', face: [282, 180, 160], frame: { x: 45, y: 4, scale: 1.02 } },
     ],
