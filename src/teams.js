@@ -98,8 +98,8 @@ export const teams = [
     spoken: 'Funky',
     colors: ['#4a4a5a', '#ff4fb3', '#3ad6e8', '#f5e14a'],
     members: [
-      { id: 'flynt', name: 'Flynt Coal', color: '#8c8ca0' },
-      { id: 'neon', name: 'Neon Katt', color: '#ff4fb3' },
+      { id: 'flynt', name: 'Flynt Coal', color: '#8c8ca0', cutout: 'img/cutouts/flynt.webp', frame: { x: 40, y: 1, scale: 1.2 } },
+      { id: 'neon', name: 'Neon Katt', color: '#ff4fb3', cutout: 'img/cutouts/neon.webp', frame: { x: 58, y: 4 } },
       { id: 'fnki-k', name: 'Atlas student', color: '#3ad6e8' },
       { id: 'fnki-i', name: 'Atlas student', color: '#f5e14a' },
     ],
