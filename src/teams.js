@@ -20,7 +20,7 @@
 //   id        short lowercase id, used in file names
 //   name      full name
 //   color       accent color for the tile background, glow and stripe
-//   cutout      optional transparent PNG of the character (no letter, no
+//   cutout      optional transparent WebP/PNG of the character (no letter, no
 //               background); shown black as a silhouette until selected
 //   aiGenerated optional; true when the cutout is AI-generated, which labels
 //               the tile as such
@@ -35,10 +35,10 @@ export const teams = [
     heading: 'Select Your Huntress',
     effect: { kind: 'petals', colors: ['#d11a2a', '#ff6b7a', '#9e0f1c', '#ffd1d6'] },
     members: [
-      { id: 'ruby', name: 'Ruby Rose', color: '#ff2a2a', cutout: 'img/cutouts/ruby.png', voice: 'audio/ruby.m4a' },
-      { id: 'weiss', name: 'Weiss Schnee', color: '#9fc4ff', cutout: 'img/cutouts/weiss.png', voice: 'audio/weiss.m4a' },
-      { id: 'blake', name: 'Blake Belladonna', color: '#8a7aa8', cutout: 'img/cutouts/blake.png', voice: 'audio/blake.m4a' },
-      { id: 'yang', name: 'Yang Xiao Long', color: '#ffd500', cutout: 'img/cutouts/yang.png', voice: 'audio/yang.m4a' },
+      { id: 'ruby', name: 'Ruby Rose', color: '#ff2a2a', cutout: 'img/cutouts/ruby.webp', voice: 'audio/ruby.m4a' },
+      { id: 'weiss', name: 'Weiss Schnee', color: '#9fc4ff', cutout: 'img/cutouts/weiss.webp', voice: 'audio/weiss.m4a' },
+      { id: 'blake', name: 'Blake Belladonna', color: '#8a7aa8', cutout: 'img/cutouts/blake.webp', voice: 'audio/blake.m4a' },
+      { id: 'yang', name: 'Yang Xiao Long', color: '#ffd500', cutout: 'img/cutouts/yang.webp', voice: 'audio/yang.m4a' },
     ],
   },
   {
