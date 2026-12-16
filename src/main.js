@@ -17,9 +17,17 @@ const $ = (selector) => document.querySelector(selector);
 const INTRO = 'audio/intro.m4a';
 const TITLE_EFFECT = effectFor(teams[0]);
 
-// Player slots. Single player for now; the strip is built to hold up to four
-// players who pick in turn.
-const players = [{ label: 'P1', color: '#ff3b3b', team: null, member: null }];
+// Up to four players pick in turn. A pick is pending until the player locks
+// it in; then the next open slot takes the cursor. Clicking a slot hands the
+// cursor to that player, which also reopens a locked pick for swapping.
+const players = [
+  { label: 'P1', color: '#ff3b3b' },
+  { label: 'P2', color: '#3b9bff' },
+  { label: 'P3', color: '#3bd46a' },
+  { label: 'P4', color: '#ffc23b' },
+].map((player) => ({ ...player, team: null, member: null, locked: false }));
+let active = 0; // index of the player with the cursor, -1 when all are locked in
+let busy = false; // true during the short lock-in beat
 
 // No context menu or image dragging, so it feels like a game.
 document.addEventListener('contextmenu', (event) => event.preventDefault());
@@ -28,12 +36,28 @@ document.addEventListener('dragstart', (event) => event.preventDefault());
 const stage = $('#stage');
 fitStage(stage);
 
+const activePlayer = () => players[active] ?? null;
+const ownerOf = (member) => players.find((p) => p.locked && p.member === member) ?? null;
+
 // The active player's cursor color and tag.
-function setActivePlayer(player) {
-  stage.style.setProperty('--player', player.color);
-  stage.style.setProperty('--player-label', `"${player.label}"`);
+function setActive(index) {
+  active = index;
+  const player = activePlayer();
+  stage.style.setProperty('--player', player?.color ?? '#888');
+  stage.style.setProperty('--player-label', player ? `"${player.label}"` : '""');
+  stage.classList.toggle('all-locked', !player);
+  renderSlots();
+  syncSelect();
 }
-setActivePlayer(players[0]);
+
+// The next player without a locked pick, after the current one.
+function nextOpen(from) {
+  for (let step = 1; step <= players.length; step++) {
+    const index = (from + step) % players.length;
+    if (!players[index].locked) return index;
+  }
+  return -1;
+}
 const particles = createParticles($('#particles'));
 
 const screens = {
@@ -64,26 +88,164 @@ function setStripe(member) {
   stripe.classList.toggle('active', Boolean(member));
 }
 
-function renderSlots() {
+function slotStatus(player, index) {
+  if (player.locked) return `${player.team.acronym} · Locked in`;
+  if (index === active) {
+    if (!player.member) return 'Choosing…';
+    return player.team === currentTeam ? 'Lock in?' : `${player.team.acronym} · Not locked in`;
+  }
+  if (player.member) return 'Not locked in';
+  return 'Open';
+}
+
+function renderSlots({ justLocked = -1 } = {}) {
   const root = $('#player-slots');
   root.replaceChildren(
-    ...players.map((player) => {
-      const slot = document.createElement('div');
+    ...players.map((player, index) => {
+      const slot = document.createElement('button');
+      slot.type = 'button';
       slot.className = 'player-slot';
-      slot.style.setProperty('--accent', player.member?.color ?? '#555');
+      slot.classList.toggle('active', index === active);
+      slot.classList.toggle('locked', player.locked);
+      slot.classList.toggle('pending', Boolean(player.member) && !player.locked);
+      slot.classList.toggle('just-locked', index === justLocked);
       slot.style.setProperty('--slot-player', player.color);
+      if (player.member) slot.style.setProperty('--accent', player.member.color);
+      slot.title = player.locked ? `Swap ${player.label}'s pick` : `${player.label} picks`;
+
+      const portrait = document.createElement('span');
+      portrait.className = 'slot-portrait';
+      if (player.member?.cutout) {
+        const img = new Image();
+        img.src = player.member.cutout;
+        img.alt = '';
+        portrait.append(img);
+      } else {
+        portrait.textContent = player.member ? '?' : '';
+      }
+
+      const text = document.createElement('span');
+      text.className = 'slot-text';
       const label = document.createElement('span');
       label.className = 'slot-label';
       label.textContent = player.label;
-      const pick = document.createElement('span');
-      pick.className = 'slot-pick';
-      pick.textContent = player.member
-        ? `${player.member.name} · ${player.team.acronym}`
-        : 'Choosing…';
-      slot.append(label, pick);
+      const name = document.createElement('span');
+      name.className = 'slot-name';
+      name.textContent = player.member?.name ?? '';
+      const status = document.createElement('span');
+      status.className = 'slot-status';
+      status.textContent = slotStatus(player, index);
+      text.append(name, status);
+
+      slot.append(label, portrait, text);
+      slot.addEventListener('click', () => takeSlot(index));
       return slot;
     }),
   );
+  renderPrompt();
+}
+
+// The line under the name: whose turn it is, or the lock-in button.
+function renderPrompt() {
+  const prompt = $('#lock-prompt');
+  const player = activePlayer();
+  prompt.replaceChildren();
+  prompt.style.setProperty('--slot-player', player?.color ?? '#888');
+  if (!player) {
+    prompt.textContent = 'Everyone is locked in. Click a slot to swap.';
+  } else if (player.member && player.team === currentTeam && !busy) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.id = 'lock-button';
+    button.textContent = `Lock in ${player.label}`;
+    button.addEventListener('click', lockIn);
+    const hint = document.createElement('span');
+    hint.textContent = 'Enter or click again · Esc to cancel';
+    prompt.append(button, hint);
+  } else if (!busy) {
+    prompt.textContent = `${player.label}, choose your character`;
+  }
+}
+
+// Brings the tiles in line with the players: who owns what, and the active
+// player's pending pick on this team.
+function syncSelect() {
+  if (!currentTeam) return;
+  select.setOwners(ownerOf);
+  const player = activePlayer();
+  if (player?.member && ownerOf(player.member)) {
+    player.member = null; // someone else locked it in meanwhile
+    player.team = null;
+  }
+  const pending = player && player.team === currentTeam ? player.member : null;
+  select.setPicked(pending, { flash: false });
+  $('#name').textContent = pending?.name ?? '';
+  setStripe(pending);
+  renderPrompt();
+}
+
+// Hands the cursor to a player; a locked pick is reopened to swap.
+function takeSlot(index) {
+  if (busy || index === active) return;
+  const player = players[index];
+  player.locked = false;
+  sfx.cursor();
+  setActive(index);
+}
+
+function pick(member, tile) {
+  const player = activePlayer();
+  player.team = currentTeam;
+  player.member = member;
+  playVoice(member.voice);
+  sfx.pick();
+  setStripe(member);
+  select.setPicked(member);
+  const name = $('#name');
+  name.textContent = member.name;
+  runLetterToName({ stage, tile, nameEl: name });
+  renderSlots();
+}
+
+function cancelPick() {
+  if (busy) return true;
+  const player = activePlayer();
+  if (!player?.member || player.team !== currentTeam) return false;
+  player.member = null;
+  player.team = null;
+  playVoice(null);
+  sfx.back();
+  select.setPicked(null);
+  $('#name').textContent = '';
+  setStripe(null);
+  renderSlots();
+  return true;
+}
+
+function lockIn() {
+  const player = activePlayer();
+  if (busy || !player?.member || player.team !== currentTeam) return;
+  busy = true;
+  player.locked = true;
+  sfx.lock();
+  const tile = select.tileFor(player.member);
+  select.setPicked(null);
+  select.setOwners(ownerOf);
+  tile?.classList.add('locking');
+  renderSlots({ justLocked: active });
+  // A beat on the locked pick, then the next player's turn.
+  setTimeout(() => {
+    busy = false;
+    tile?.classList.remove('locking');
+    setActive(nextOpen(active));
+  }, 900);
+}
+
+function refuse(tile) {
+  sfx.deny();
+  tile.classList.remove('refused');
+  void tile.offsetWidth;
+  tile.classList.add('refused');
 }
 
 const wheel = createWheel($('#wheel'), teams, {
@@ -101,16 +263,12 @@ const select = createSelect($('#tiles'), {
     if (member !== lastPreview) sfx.cursor();
     lastPreview = member;
   },
-  onPick: (member, tile) => {
-    players[0].team = currentTeam;
-    players[0].member = member;
-    playVoice(member.voice);
-    sfx.pick();
-    setStripe(member);
-    const name = $('#name');
-    name.textContent = member.name;
-    runLetterToName({ stage, tile, nameEl: name });
-    renderSlots();
+  onActivate: (member, tile) => {
+    if (busy) return;
+    const player = activePlayer();
+    if (!player || ownerOf(member)) refuse(tile);
+    else if (player.member === member && player.team === currentTeam) lockIn();
+    else pick(member, tile);
   },
 });
 
@@ -129,7 +287,7 @@ async function transition(reverse) {
     otherCards: others,
     tiles: select.tiles(),
     wheelChrome: [...screens.wheel.querySelectorAll('.heading, .hint')],
-    selectChrome: [...screens.select.querySelectorAll('.heading, #back-button, #name')],
+    selectChrome: [...screens.select.querySelectorAll('.heading, #back-button, #name, #lock-prompt')],
     reverse,
   });
   stage.classList.remove('transitioning');
@@ -139,11 +297,10 @@ async function openTeam(team) {
   if (current !== 'wheel') return;
   currentTeam = team;
   $('#select-heading').textContent = team.heading ?? DEFAULT_HEADING;
-  $('#name').textContent = '';
-  setStripe(null);
   particles.set(effectFor(team));
   if (team.music) playMusic(team.music);
   select.show(team, { focus: false });
+  syncSelect();
   lastPreview = team.members[0];
   sfx.open();
   await transition(false);
@@ -152,6 +309,7 @@ async function openTeam(team) {
 }
 
 async function openWheel() {
+  if (busy) return;
   playVoice(null);
   setStripe(null);
   const animate = current === 'select';
@@ -196,7 +354,7 @@ document.addEventListener('keydown', (event) => {
   } else if (current === 'select') {
     if (event.key === 'ArrowLeft') select.move(-1);
     else if (event.key === 'ArrowRight') select.move(1);
-    else if (event.key === 'Escape' || event.key === 'Backspace') openWheel();
+    else if (event.key === 'Escape' || event.key === 'Backspace') cancelPick() || openWheel();
     else return;
     event.preventDefault();
   }
@@ -204,5 +362,5 @@ document.addEventListener('keydown', (event) => {
 
 showScreen('title');
 particles.set(TITLE_EFFECT);
-renderSlots();
+setActive(0);
 $('#start-button').focus();
