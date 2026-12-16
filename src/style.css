@@ -733,6 +733,13 @@ button {
   transition: none;
 }
 
+.between-turns #tiles,
+.between-turns #wheel,
+.between-turns #player-slots,
+.between-turns #back-button {
+  pointer-events: none;
+}
+
 /* ---------- Dream team ---------- */
 
 .dream-kicker {
