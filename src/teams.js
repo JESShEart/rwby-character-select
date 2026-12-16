@@ -63,8 +63,8 @@ export const teams = [
     colors: ['#f4f4f4', '#e0a030', '#a0182a', '#7d8590'],
     members: [
       { id: 'summer', name: 'Summer Rose', color: '#f4f4f4', cutout: 'img/cutouts/summer.webp', face: [250, 125, 95], frame: { x: 45, y: 2, scale: 1.25 } },
-      { id: 'taiyang', name: 'Taiyang Xiao Long', color: '#e0a030', cutout: 'img/cutouts/taiyang.webp', face: [282, 150, 85], frame: { x: 40, y: 1, scale: 1.7 } },
-      { id: 'raven', name: 'Raven Branwen', color: '#c0182f', cutout: 'img/cutouts/raven.webp', face: [132, 100, 85], frame: { x: 40, y: 1, scale: 1.8 } },
+      { id: 'taiyang', name: 'Taiyang Xiao Long', color: '#e0a030', cutout: 'img/cutouts/taiyang.webp', face: [260, 140, 105], frame: { x: 40, y: 1, scale: 1.7 } },
+      { id: 'raven', name: 'Raven Branwen', color: '#c0182f', cutout: 'img/cutouts/raven.webp', face: [150, 112, 100], frame: { x: 40, y: 1, scale: 1.8 } },
       { id: 'qrow', name: 'Qrow Branwen', color: '#9aa3ad', cutout: 'img/cutouts/qrow.webp', face: [245, 115, 90], frame: { x: 48, y: 1, scale: 1.5 } },
     ],
   },
@@ -100,7 +100,7 @@ export const teams = [
     members: [
       { id: 'flynt', name: 'Flynt Coal', color: '#8c8ca0', cutout: 'img/cutouts/flynt.webp', face: [225, 190, 110], frame: { x: 40, y: 1, scale: 1.2 } },
       { id: 'neon', name: 'Neon Katt', color: '#ff4fb3', cutout: 'img/cutouts/neon.webp', face: [305, 255, 165], frame: { x: 58, y: 4 } },
-      { id: 'kobalt', name: 'Kobalt', color: '#3ad6e8', cutout: 'img/cutouts/kobalt.webp', face: [318, 80, 70], frame: { x: 62, y: 1, scale: 1.7 } },
+      { id: 'kobalt', name: 'Kobalt', color: '#3ad6e8', cutout: 'img/cutouts/kobalt.webp', face: [348, 78, 85], frame: { x: 62, y: 1, scale: 1.7 } },
       { id: 'ivori', name: 'Ivori', color: '#f5e14a', cutout: 'img/cutouts/ivori.webp', face: [230, 175, 120], frame: { x: 50, y: 2 } },
     ],
   },
