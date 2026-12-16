@@ -99,6 +99,13 @@ button {
 
 /* ---------- Bottom stripe in the picked character's colors ---------- */
 
+/* Registered so the color itself can transition between characters. */
+@property --stripe-color {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+
 #stripe {
   position: absolute;
   left: 0;
@@ -107,8 +114,8 @@ button {
   height: 540px;
   z-index: 1;
   opacity: 0;
-  transition: opacity 0.4s;
-  background: linear-gradient(to top, var(--accent), transparent);
+  transition: opacity 0.4s, --stripe-color 0.6s ease;
+  background: linear-gradient(to top, var(--stripe-color), transparent);
 }
 
 #stripe.active {
@@ -288,7 +295,8 @@ button {
    idle      black silhouette on the member's color, letter faintly visible
    cursor    the player's cursor (mouse hover moves it too): corner brackets
              and a P1 tag in the player's color, rim light in the member's
-             color, letter fully lit, tile lifted
+             color, letter fully lit (no lift, so the letter pops from
+             where it rests)
    picked    the only state that reveals the art, with a flash and glow; the
              letter pops off into the name below (see transition.js) */
 
@@ -307,7 +315,7 @@ button {
   border-radius: 6px;
   cursor: pointer;
   outline: none;
-  transition: transform 0.2s ease, border-color 0.2s, box-shadow 0.2s;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .tile-cutout {
@@ -362,9 +370,8 @@ button {
   text-align: center;
 }
 
-/* Cursor: rim light around the silhouette, letter lit, tile lifted. */
+/* Cursor: rim light around the silhouette, letter lit. */
 .tile.cursor:not(.picked) {
-  transform: translateY(-10px);
   border-color: color-mix(in srgb, var(--accent) 60%, black);
 }
 
@@ -435,10 +442,66 @@ button {
   50% { inset: 12px; }
 }
 
-/* Picked: the full reveal. */
+/* Picked: the full reveal, with a pulsing glow and a light sweeping around
+   the border. */
+@property --sweep {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
 .tile.picked {
   border-color: var(--accent);
-  box-shadow: 0 0 50px var(--accent);
+  animation: picked-glow 1.6s ease-in-out infinite;
+}
+
+@keyframes picked-glow {
+  0%, 100% {
+    box-shadow: 0 0 30px var(--accent), 0 0 60px color-mix(in srgb, var(--accent) 50%, transparent),
+      inset 0 0 20px color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 55px var(--accent), 0 0 120px var(--accent),
+      inset 0 0 40px var(--accent);
+  }
+}
+
+.tile-frame {
+  position: absolute;
+  inset: 0;
+  padding: 5px;
+  border-radius: 3px;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  background: conic-gradient(
+    from var(--sweep),
+    var(--accent) 0deg,
+    white 20deg,
+    var(--accent) 40deg,
+    var(--accent) 180deg,
+    white 200deg,
+    var(--accent) 220deg,
+    var(--accent) 360deg
+  );
+  /* Only the border ring shows. */
+  mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  mask-clip: content-box, border-box;
+  mask-composite: exclude;
+}
+
+.tile.picked .tile-frame {
+  opacity: 1;
+  animation: sweep 2.4s linear infinite, frame-in 0.5s ease-out;
+}
+
+@keyframes sweep {
+  to { --sweep: 360deg; }
+}
+
+@keyframes frame-in {
+  0% { opacity: 0; filter: brightness(3); }
+  100% { opacity: 1; filter: none; }
 }
 
 .tile.picked .tile-cutout {
