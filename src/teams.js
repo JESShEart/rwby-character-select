@@ -60,10 +60,10 @@ export const teams = [
     spoken: 'Stark',
     colors: ['#f4f4f4', '#e0a030', '#a0182a', '#7d8590'],
     members: [
-      { id: 'summer', name: 'Summer Rose', color: '#f4f4f4' },
-      { id: 'taiyang', name: 'Taiyang Xiao Long', color: '#e0a030' },
-      { id: 'raven', name: 'Raven Branwen', color: '#c0182f' },
-      { id: 'qrow', name: 'Qrow Branwen', color: '#9aa3ad' },
+      { id: 'summer', name: 'Summer Rose', color: '#f4f4f4', cutout: 'img/cutouts/summer.webp', frame: { x: 45, y: 2, scale: 1.25 } },
+      { id: 'taiyang', name: 'Taiyang Xiao Long', color: '#e0a030', cutout: 'img/cutouts/taiyang.webp', frame: { x: 40, y: 1, scale: 1.7 } },
+      { id: 'raven', name: 'Raven Branwen', color: '#c0182f', cutout: 'img/cutouts/raven.webp', frame: { x: 40, y: 1, scale: 1.8 } },
+      { id: 'qrow', name: 'Qrow Branwen', color: '#9aa3ad', cutout: 'img/cutouts/qrow.webp', frame: { x: 48, y: 1, scale: 1.5 } },
     ],
   },
   {
