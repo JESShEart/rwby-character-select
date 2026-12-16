@@ -129,4 +129,17 @@ export const sfx = {
     tone({ type: 'square', from: 140, decay: 0.08, peak: 0.08 });
     tone({ type: 'square', from: 110, at: 0.09, decay: 0.12, peak: 0.08 });
   }),
+
+  // The whole team is in: a rising arpeggio into a held chord.
+  fanfare: play(() => {
+    noise({ from: 400, to: 4000, q: 1.2, attack: 0.3, decay: 0.5, peak: 0.2 });
+    [392, 523, 659, 784].forEach((f, i) =>
+      tone({ type: 'triangle', from: f, at: i * 0.11, attack: 0.01, decay: 0.35, peak: 0.12 }),
+    );
+    [523, 659, 784, 1047].forEach((f) =>
+      tone({ type: 'sawtooth', from: f, at: 0.48, attack: 0.04, decay: 1.4, peak: 0.035 }),
+    );
+    tone({ type: 'sine', from: 131, at: 0.48, attack: 0.02, decay: 1.2, peak: 0.25 });
+    noise({ filter: 'lowpass', from: 2000, to: 200, at: 0.48, attack: 0.003, decay: 0.5, peak: 0.3 });
+  }),
 };
