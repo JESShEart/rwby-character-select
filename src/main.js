@@ -3,14 +3,14 @@ import '@fontsource/cinzel/700.css';
 import '@fontsource/josefin-sans/300.css';
 import '@fontsource/josefin-sans/400.css';
 import './style.css';
-import { teams, effectFor, DEFAULT_HEADING } from './teams.js';
+import { teams, effectFor } from './teams.js';
 import { fitStage } from './stage.js';
 import { playMusic, playVoice, isMuted, setMuted, onMuteChange } from './audio.js';
 import { sfx } from './sfx.js';
 import { createParticles } from './particles.js';
 import { createWheel } from './wheel.js';
 import { createSelect } from './select.js';
-import { runTeamTransition, runLetterToName } from './transition.js';
+import { runTeamTransition, runLetterToName, runTitleToWheel } from './transition.js';
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -205,7 +205,6 @@ async function snapToTeam(team, member) {
     await openTeam(team);
   } else if (currentTeam !== team || current !== 'select') {
     currentTeam = team;
-    $('#select-heading').textContent = team.heading ?? DEFAULT_HEADING;
     particles.set(effectFor(team));
     if (team.music) playMusic(team.music);
     select.show(team, { focus: false });
@@ -380,8 +379,8 @@ async function transition(reverse) {
     focusedCard: focused,
     otherCards: others,
     tiles: select.tiles(),
-    wheelChrome: [...screens.wheel.querySelectorAll('.heading, .hint')],
-    selectChrome: [...screens.select.querySelectorAll('.heading, #back-button, #name, #lock-prompt')],
+    wheelChrome: [...screens.wheel.querySelectorAll('.hint')],
+    selectChrome: [...screens.select.querySelectorAll('#back-button, #name, #lock-prompt')],
     reverse,
   });
   stage.classList.remove('transitioning');
@@ -390,7 +389,6 @@ async function transition(reverse) {
 async function openTeam(team) {
   if (current !== 'wheel' || busy) return;
   currentTeam = team;
-  $('#select-heading').textContent = team.heading ?? DEFAULT_HEADING;
   particles.set(effectFor(team));
   if (team.music) playMusic(team.music);
   select.show(team, { focus: false });
@@ -416,11 +414,26 @@ async function openWheel() {
   wheel.show();
 }
 
-function start() {
+async function start() {
+  if (current !== 'title') return;
   // Browsers only allow audio after the visitor interacts with the page.
   playMusic(INTRO);
   sfx.start();
-  openWheel();
+  current = 'transition';
+  stage.classList.add('transitioning');
+  screens.wheel.hidden = false;
+  screens.wheel.classList.remove('intro');
+  wheel.show();
+  await runTitleToWheel({
+    stage,
+    fromLogo: screens.title.querySelector('.title-logo'),
+    toLogo: screens.wheel.querySelector('.corner-logo'),
+    titleScreen: screens.title,
+    wheelScreen: screens.wheel,
+  });
+  stage.classList.remove('transitioning');
+  showScreen('wheel', { intro: false });
+  wheel.show();
 }
 
 $('#start-button').addEventListener('click', start);

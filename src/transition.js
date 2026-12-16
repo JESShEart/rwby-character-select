@@ -292,3 +292,80 @@ export function runLetterToName({ stage, tile, nameEl }) {
     pickAnimations = [];
   });
 }
+
+/**
+ * Title -> team wheel: the logo glides from the middle of the title screen
+ * into the corner, the title buttons fade away and the wheel comes in.
+ * Both screens must be visible (not hidden) when this runs.
+ */
+export function runTitleToWheel({ stage, fromLogo, toLogo, titleScreen, wheelScreen }) {
+  if (reducedMotion.matches) return Promise.resolve();
+  const stageRect = stage.getBoundingClientRect();
+  const scale = stageRect.width / stage.offsetWidth;
+  const box = (el) => {
+    const r = el.getBoundingClientRect();
+    return {
+      x: (r.left - stageRect.left) / scale,
+      y: (r.top - stageRect.top) / scale,
+      w: r.width / scale,
+      h: r.height / scale,
+    };
+  };
+  const from = box(fromLogo);
+  const to = box(toLogo);
+
+  const overlay = document.createElement('div');
+  overlay.className = 'transition-layer';
+  const clone = document.createElement('img');
+  clone.src = toLogo.src;
+  clone.alt = '';
+  Object.assign(clone.style, {
+    position: 'absolute',
+    left: `${to.x}px`,
+    top: `${to.y}px`,
+    width: `${to.w}px`,
+    height: `${to.h}px`,
+    transformOrigin: '0 0',
+  });
+  overlay.append(clone);
+  stage.append(overlay);
+  fromLogo.style.visibility = 'hidden';
+  toLogo.style.visibility = 'hidden';
+
+  const s = from.h / to.h;
+  const anims = [
+    clone.animate(
+      [
+        { transform: `translate(${from.x - to.x}px, ${from.y - to.y}px) scale(${s})` },
+        { transform: `translate(${from.x - to.x}px, ${from.y - to.y - 30}px) scale(${s * 1.04})`, offset: 0.18 },
+        { transform: 'none' },
+      ],
+      { duration: 1000, easing: 'cubic-bezier(0.6, 0, 0.2, 1)', fill: 'both' },
+    ),
+  ];
+  // Title buttons and text fade out quickly.
+  [...titleScreen.children].forEach((el) => {
+    if (el === fromLogo) return;
+    anims.push(el.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(30px)' }],
+      { duration: 300, easing: 'ease-in', fill: 'both' }));
+  });
+  // The wheel screen comes in behind the logo.
+  [...wheelScreen.children].forEach((el) => {
+    if (el === toLogo) return;
+    const heading = el.classList.contains('heading');
+    anims.push(el.animate(
+      [
+        { opacity: 0, transform: heading ? 'translateY(-40px)' : 'scale(0.94)' },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: 550, delay: heading ? 450 : 550, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)', fill: 'both' },
+    ));
+  });
+
+  return Promise.all(anims.map((a) => a.finished)).then(() => {
+    anims.forEach((a) => a.cancel());
+    overlay.remove();
+    fromLogo.style.visibility = '';
+    toLogo.style.visibility = '';
+  });
+}
