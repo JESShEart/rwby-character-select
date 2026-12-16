@@ -64,6 +64,7 @@ const screens = {
   title: $('#title-screen'),
   wheel: $('#wheel-screen'),
   select: $('#select-screen'),
+  team: $('#team-screen'),
 };
 let current = 'title';
 let currentTeam = null;
@@ -185,18 +186,102 @@ function syncSelect() {
 }
 
 // Hands the cursor to a player; a locked pick is reopened to swap.
+// Hands the cursor to a player; a locked pick is reopened to swap, on its
+// own team with the pick under the cursor (Back leads to the other teams).
 function takeSlot(index) {
-  if (busy || index === active) return;
+  if (busy || current === 'transition' || current === 'title') return;
+  if (index === active && current !== 'team') return;
   const player = players[index];
   player.locked = false;
   sfx.cursor();
   setActive(index);
+  if (player.team) snapToTeam(player.team, player.member);
+  else if (current !== 'wheel') openWheel();
+}
+
+async function snapToTeam(team, member) {
+  wheel.focusTeam(team);
+  if (current === 'wheel') {
+    await openTeam(team);
+  } else if (currentTeam !== team || current !== 'select') {
+    currentTeam = team;
+    $('#select-heading').textContent = team.heading ?? DEFAULT_HEADING;
+    particles.set(effectFor(team));
+    if (team.music) playMusic(team.music);
+    select.show(team, { focus: false });
+    showScreen('select');
+    syncSelect();
+  }
+  lastPreview = member;
+  select.tileFor(member)?.focus({ preventScroll: true });
+  renderSlots();
+}
+
+// The finished team: everyone's picks side by side, with the new acronym.
+function showDreamTeam() {
+  playVoice(null);
+  setStripe(null);
+  const picks = players.filter((p) => p.locked);
+  const acronym = $('#dream-acronym');
+  acronym.replaceChildren(
+    ...picks.map((p, i) => {
+      const letter = document.createElement('span');
+      letter.textContent = p.letter;
+      letter.style.color = p.member.color;
+      letter.style.animationDelay = `${0.5 + i * 0.12}s`;
+      return letter;
+    }),
+  );
+  $('#dream-members').replaceChildren(
+    ...picks.map((p, i) => {
+      const card = document.createElement('figure');
+      card.className = 'dream-card';
+      card.style.setProperty('--accent', p.member.color);
+      card.style.setProperty('--owner', p.color);
+      card.style.animationDelay = `${i * 0.12}s`;
+      if (p.member.cutout) {
+        const img = new Image();
+        img.src = p.member.cutout;
+        img.alt = '';
+        const { x = 50, y = 0, scale = 1 } = p.member.frame ?? {};
+        img.style.setProperty('--frame-x', `${x}%`);
+        img.style.setProperty('--frame-y', `${y}%`);
+        img.style.setProperty('--frame-scale', scale);
+        card.append(img);
+      } else {
+        const mark = document.createElement('span');
+        mark.className = 'tile-mark';
+        mark.textContent = '?';
+        card.append(mark);
+      }
+      const tag = document.createElement('span');
+      tag.className = 'tile-owner';
+      tag.textContent = p.label;
+      const name = document.createElement('figcaption');
+      name.textContent = p.member.name;
+      card.append(tag, name);
+      return card;
+    }),
+  );
+  particles.set({ kind: 'motes', colors: picks.map((p) => p.member.color) });
+  sfx.fanfare();
+  showScreen('team');
+}
+
+function startOver() {
+  if (busy) return;
+  players.forEach((p) => Object.assign(p, { team: null, member: null, letter: null, locked: false }));
+  sfx.back();
+  setActive(0);
+  showScreen('wheel');
+  wheel.show();
 }
 
 function pick(member, tile) {
   const player = activePlayer();
   player.team = currentTeam;
   player.member = member;
+  player.letter = currentTeam.acronym[currentTeam.members.indexOf(member)] ?? member.name[0];
   playVoice(member.voice);
   sfx.pick();
   setStripe(member);
@@ -232,12 +317,18 @@ function lockIn() {
   select.setPicked(null);
   select.setOwners(ownerOf);
   tile?.classList.add('locking');
+  stage.classList.add('between-turns'); // no cursor while the pick lands
   renderSlots({ justLocked: active });
-  // A beat on the locked pick, then the next player's turn.
+  // A beat on the locked pick, then the next player starts at the teams, or
+  // everyone is in and the team is revealed.
   setTimeout(() => {
     busy = false;
     tile?.classList.remove('locking');
-    setActive(nextOpen(active));
+    stage.classList.remove('between-turns');
+    const next = nextOpen(active);
+    setActive(next);
+    if (next === -1) showDreamTeam();
+    else openWheel();
   }, 900);
 }
 
@@ -294,7 +385,7 @@ async function transition(reverse) {
 }
 
 async function openTeam(team) {
-  if (current !== 'wheel') return;
+  if (current !== 'wheel' || busy) return;
   currentTeam = team;
   $('#select-heading').textContent = team.heading ?? DEFAULT_HEADING;
   particles.set(effectFor(team));
@@ -331,6 +422,7 @@ function start() {
 
 $('#start-button').addEventListener('click', start);
 $('#back-button').addEventListener('click', openWheel);
+$('#restart-button').addEventListener('click', startOver);
 
 const muteButton = $('#mute-button');
 const renderMute = (muted) => {
