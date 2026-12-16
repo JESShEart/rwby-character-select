@@ -22,6 +22,9 @@
 //   color       accent color for the tile background, glow and stripe
 //   cutout      optional transparent WebP/PNG of the character (no letter, no
 //               background); shown black as a silhouette until selected
+//   frame       optional framing for art not made for a tall tile:
+//               { x, y } is the focus point in percent (default 50, 0) and
+//               scale zooms in around it (default 1)
 //   aiGenerated optional; true when the cutout is AI-generated, which labels
 //               the tile as such
 //   voice       optional voice line played on pick
@@ -71,10 +74,10 @@ export const teams = [
     spoken: 'Coffee',
     colors: ['#7a5340', '#b7482c', '#c9a46a', '#56794f'],
     members: [
-      { id: 'coco', name: 'Coco Adel', color: '#9a6a50' },
-      { id: 'fox', name: 'Fox Alistair', color: '#c4522f' },
-      { id: 'velvet', name: 'Velvet Scarlatina', color: '#c9a46a' },
-      { id: 'yatsuhashi', name: 'Yatsuhashi Daichi', color: '#5f8a57' },
+      { id: 'coco', name: 'Coco Adel', color: '#9a6a50', cutout: 'img/cutouts/coco.webp', frame: { x: 45 } },
+      { id: 'fox', name: 'Fox Alistair', color: '#c4522f', cutout: 'img/cutouts/fox.webp', frame: { scale: 1.12 } },
+      { id: 'velvet', name: 'Velvet Scarlatina', color: '#c9a46a', cutout: 'img/cutouts/velvet.webp' },
+      { id: 'yatsuhashi', name: 'Yatsuhashi Daichi', color: '#5f8a57', cutout: 'img/cutouts/yatsuhashi.webp' },
     ],
   },
   {

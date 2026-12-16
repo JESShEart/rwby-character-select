@@ -324,7 +324,10 @@ button {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: top;
+  /* Per-character framing from teams.js (frame: { x, y, scale }). */
+  object-position: var(--frame-x, 50%) var(--frame-y, 0%);
+  transform: scale(var(--frame-scale, 1));
+  transform-origin: var(--frame-x, 50%) var(--frame-y, 0%);
   filter: brightness(0);
   transition: filter 0.2s;
 }

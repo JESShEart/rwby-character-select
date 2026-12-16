@@ -20,6 +20,11 @@ export function createSelect(root, { onPreview, onPick }) {
       cutout.className = 'tile-cutout';
       cutout.src = member.cutout;
       cutout.alt = '';
+      // Optional framing for art that wasn't made for a tall tile.
+      const { x = 50, y = 0, scale = 1 } = member.frame ?? {};
+      cutout.style.setProperty('--frame-x', `${x}%`);
+      cutout.style.setProperty('--frame-y', `${y}%`);
+      cutout.style.setProperty('--frame-scale', scale);
       tile.append(cutout);
     } else {
       tile.classList.add('placeholder');
