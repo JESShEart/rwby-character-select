@@ -7,6 +7,7 @@ import { teams, effectFor } from './teams.js';
 import { fitStage } from './stage.js';
 import { playMusic, playVoice, isMuted, setMuted, onMuteChange } from './audio.js';
 import { sfx } from './sfx.js';
+import { colorFor } from './colors.js';
 import { createParticles } from './particles.js';
 import { createWheel } from './wheel.js';
 import { createSelect } from './select.js';
@@ -270,10 +271,64 @@ function showDreamTeam() {
   particles.set({ kind: 'motes', colors: picks.map((p) => p.member.color) });
   sfx.fanfare();
   showScreen('team');
+  revealColor(picks);
+}
+
+// After the letters land, shuffle them (and the cards) into the order that
+// spells a color, then name it.
+let colorTimer = 0;
+function revealColor(picks) {
+  const line = $('#dream-color');
+  line.classList.remove('shown');
+  clearTimeout(colorTimer);
+  const result = colorFor(picks.map((p) => p.letter));
+  line.querySelector('.dream-color-name').textContent = result.name ? `Team ${result.name}` : 'Beyond color';
+  line.querySelector('.dream-color-note').textContent = result.partial ? 'close enough' : '';
+  line.querySelector('.dream-swatch').hidden = !result.name;
+  line.style.setProperty('--swatch', result.hex ?? 'transparent');
+  colorTimer = setTimeout(() => {
+    if (current !== 'team') return;
+    const moved = result.order && result.order.some((from, to) => from !== to);
+    if (moved) {
+      reorder($('#dream-acronym'), result.order);
+      reorder($('#dream-members'), result.order);
+    }
+    colorTimer = setTimeout(() => {
+      if (current !== 'team') return;
+      line.classList.add('shown');
+      sfx.reveal();
+    }, moved ? 650 : 0);
+  }, 1700);
+}
+
+// Put a container's children in `order` and glide each from where it was.
+function reorder(container, order) {
+  const items = [...container.children];
+  const before = items.map((el) => el.getBoundingClientRect());
+  container.replaceChildren(...order.map((i) => items[i]));
+  const scale = before.length ? stageScale() : 1;
+  items.forEach((el, i) => {
+    const after = el.getBoundingClientRect();
+    const dx = (before[i].left - after.left) / scale;
+    if (!dx) return;
+    el.animate(
+      [
+        { transform: `translate(${dx}px, 0)` },
+        { transform: `translate(${dx * 0.5}px, -40px)`, offset: 0.5 },
+        { transform: 'none' },
+      ],
+      { duration: 600, easing: 'cubic-bezier(0.5, 0, 0.3, 1)' },
+    );
+  });
+}
+
+function stageScale() {
+  return parseFloat(getComputedStyle(stage).getPropertyValue('--scale')) || 1;
 }
 
 function startOver() {
   if (busy) return;
+  clearTimeout(colorTimer);
   players.forEach((p) => Object.assign(p, { team: null, member: null, letter: null, locked: false }));
   sfx.back();
   setActive(0);
