@@ -50,10 +50,10 @@ export const teams = [
     spoken: 'Juniper',
     colors: ['#e8c766', '#e8679a', '#c8582a', '#3f9a62'],
     members: [
-      { id: 'jaune', name: 'Jaune Arc', color: '#e8c766' },
-      { id: 'nora', name: 'Nora Valkyrie', color: '#e8679a' },
-      { id: 'pyrrha', name: 'Pyrrha Nikos', color: '#d4622c' },
-      { id: 'ren', name: 'Lie Ren', color: '#3f9a62' },
+      { id: 'jaune', name: 'Jaune Arc', color: '#e8c766', cutout: 'img/cutouts/jaune.webp', frame: { x: 45, y: 2, scale: 1.35 } },
+      { id: 'nora', name: 'Nora Valkyrie', color: '#e8679a', cutout: 'img/cutouts/nora.webp', frame: { x: 50, y: 0, scale: 1.6 } },
+      { id: 'pyrrha', name: 'Pyrrha Nikos', color: '#d4622c', cutout: 'img/cutouts/pyrrha.webp', frame: { x: 55, y: 2, scale: 1.22 } },
+      { id: 'ren', name: 'Lie Ren', color: '#3f9a62', cutout: 'img/cutouts/ren.webp', frame: { x: 52, y: 2, scale: 1.25 } },
     ],
   },
   {
