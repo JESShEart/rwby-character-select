@@ -135,6 +135,15 @@ export const sfx = {
     tone({ type: 'square', from: 110, at: 0.09, decay: 0.12, peak: 0.08 });
   }),
 
+  // The team's color name lands: a soft shimmer and a bright bell.
+  reveal: play(() => {
+    noise({ filter: 'highpass', from: 3000, to: 9000, attack: 0.15, decay: 0.4, peak: 0.08 });
+    [1319, 1568, 1976, 2637].forEach((f, i) =>
+      tone({ type: 'sine', from: f, at: 0.05 + i * 0.06, attack: 0.004, decay: 0.9, peak: 0.06 }),
+    );
+    tone({ type: 'triangle', from: 659, at: 0.05, attack: 0.01, decay: 1.2, peak: 0.08 });
+  }),
+
   // The whole team is in: a rising arpeggio into a held chord.
   fanfare: play(() => {
     noise({ from: 400, to: 4000, q: 1.2, attack: 0.3, decay: 0.5, peak: 0.2 });
