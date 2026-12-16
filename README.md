@@ -97,7 +97,8 @@ Every push to `main` builds the site and publishes it to GitHub Pages through
 ## Disclaimer and credits
 
 This is a non-commercial fan project, made out of love for RWBY and for what
-*RWBY: Grimm Eclipse* could have been, and as a portfolio piece. It is not affiliated with or endorsed
+*RWBY: Grimm Eclipse*'s character selection could have been, and as a
+portfolio piece. It is not affiliated with or endorsed
 by the rights holders, and nothing in it is offered for sale.
 
 - **RWBY**, its characters, names and artwork are the property of
