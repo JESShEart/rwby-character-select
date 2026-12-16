@@ -51,8 +51,8 @@ export const teams = [
     colors: ['#e8c766', '#e8679a', '#c8582a', '#3f9a62'],
     members: [
       { id: 'jaune', name: 'Jaune Arc', color: '#e8c766', cutout: 'img/cutouts/jaune.webp', face: [295, 150, 110], frame: { x: 45, y: 2, scale: 1.35 } },
-      { id: 'nora', name: 'Nora Valkyrie', color: '#e8679a', cutout: 'img/cutouts/nora.webp', face: [292, 82, 72], frame: { x: 50, y: 0, scale: 1.6 } },
-      { id: 'pyrrha', name: 'Pyrrha Nikos', color: '#d4622c', cutout: 'img/cutouts/pyrrha.webp', face: [335, 118, 85], frame: { x: 55, y: 2, scale: 1.22 } },
+      { id: 'nora', name: 'Nora Valkyrie', color: '#e8679a', cutout: 'img/cutouts/nora.webp', face: [306, 82, 72], frame: { x: 50, y: 0, scale: 1.6 } },
+      { id: 'pyrrha', name: 'Pyrrha Nikos', color: '#d4622c', cutout: 'img/cutouts/pyrrha.webp', face: [318, 115, 100], frame: { x: 55, y: 2, scale: 1.22 } },
       { id: 'ren', name: 'Lie Ren', color: '#3f9a62', cutout: 'img/cutouts/ren.webp', face: [160, 155, 95], frame: { x: 25, y: 2, scale: 1.25 } },
     ],
   },
@@ -89,7 +89,7 @@ export const teams = [
       { id: 'sun', name: 'Sun Wukong', color: '#e5b22c', cutout: 'img/cutouts/sun.webp', face: [240, 175, 120], frame: { x: 50, y: 2, scale: 1.15 } },
       { id: 'scarlet', name: 'Scarlet David', color: '#c8323d', cutout: 'img/cutouts/scarlet.webp', face: [165, 125, 85], frame: { x: 40, y: 2, scale: 1.2 } },
       { id: 'sage', name: 'Sage Ayana', color: '#78a040', cutout: 'img/cutouts/sage.webp', face: [255, 120, 90], frame: { x: 50, y: 2, scale: 1.4 } },
-      { id: 'neptune', name: 'Neptune Vasilias', color: '#3a8ae5', cutout: 'img/cutouts/neptune.webp', face: [260, 180, 160], frame: { x: 45, y: 4, scale: 1.02 } },
+      { id: 'neptune', name: 'Neptune Vasilias', color: '#3a8ae5', cutout: 'img/cutouts/neptune.webp', face: [282, 180, 160], frame: { x: 45, y: 4, scale: 1.02 } },
     ],
   },
   {
